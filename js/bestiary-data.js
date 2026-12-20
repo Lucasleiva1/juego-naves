@@ -1,7 +1,7 @@
 /*
-  BESTIARIO — Datos de jefes, secuaces, munición y propuestas
+  BESTIARIO — Datos de jefes, secuaces, tus naves, munición y propuestas
   ============================================================
-  CÓMO AGREGAR UNA PROPUESTA NUEVA (jefe o enemigo) para revisar antes de que entre al juego:
+  CÓMO AGREGAR UNA PROPUESTA NUEVA (jefe, secuaz o nave) para revisar antes de que entre al juego:
 
   1. Guardar los sprites en assets/sprites/ (por ejemplo: enemy_fantasma_0.png, enemy_fantasma_1.png).
   2. Copiar una entrada de abajo y cambiar: id, name, frames, w, h, stats, moves, desc, shots, etc.
@@ -9,6 +9,7 @@
      APROBAR / RECHAZAR / SIN REVISAR. (Los sprites en pixel art llevan  pixel: true.)
   4. Cuando se aprueba y se integra al juego, cambiar  status: "game"  y borrar la decisión guardada.
   Para jefes, completar "flight" (de dónde salen los disparos) para que la simulación de vuelo sea fiel.
+  Para naves (kind: "nave"), copiar una de las de arriba: usan sectors: [1], sectorLabel, superName, shield y flight: { fireRate, heavy }.
 */
 
 window.BESTIARY_DATA = {
@@ -457,12 +458,139 @@ window.BESTIARY_DATA = {
       fireMode: "aimed",
     },
 
+    // ---------------------------- TUS NAVES ----------------------------
+    {
+      id: "ship_white",
+      kind: "nave",
+      status: "game",
+      name: "X-1 VALKYRIE",
+      sector: 1,
+      sectors: [1],
+      sectorLabel: "SECTOR 1",
+      sectorName: "Invasión Clásica",
+      where: "Solo se puede elegir en el Sector 1",
+      desc: "La nave insignia del escuadrón. Es la más rápida de las tres y su súper limpia la pantalla en un instante.",
+      frames: ["player_white_0.png", "player_white_1.png", "player_white_2.png"],
+      w: 54,
+      h: 74,
+      pixel: false,
+      accent: "#43eaff",
+      shield: false,
+      superName: "LANZA ORBITAL",
+      stats: [
+        ["VELOCIDAD", "415 · la más rápida"],
+        ["CADENCIA", "0,16 s"],
+        ["TAMAÑO", "54 × 74 px"],
+        ["ESCUDO INICIAL", "No"],
+        ["SÚPER", "Lanza Orbital"],
+        ["SECTOR", "Solo Sector 1"],
+      ],
+      movesTitle: "PODERES",
+      moves: [
+        "Láser de plasma azul: dispara un proyectil central que sube de nivel con las mejoras (del 1 al 4)",
+        "Al subir el arma suma disparos laterales en abanico y hace más daño",
+        "La nave más veloz de las tres (velocidad 415)",
+        "Súper «LANZA ORBITAL»: borra todas las balas enemigas, destruye al instante a todos los enemigos chicos y hace 18 de daño al jefe",
+        "Solo se puede elegir en el Sector 1",
+      ],
+      notes: [
+        "Es la nave que viene elegida por defecto al abrir el juego.",
+        "No empieza con escudo: el escudo se consigue con el pickup «ESCUDO + EMP».",
+        "El súper se carga con la barra SÚPER y se lanza con Espacio (o Num 0) al llegar al 100 %.",
+      ],
+      shots: ["blue"],
+      flight: { fireRate: 0.16, heavy: false },
+    },
+    {
+      id: "ship_green",
+      kind: "nave",
+      status: "game",
+      name: "G-2 VIPER",
+      sector: 1,
+      sectors: [1],
+      sectorLabel: "SECTOR 1",
+      sectorName: "Invasión Clásica",
+      where: "Solo se puede elegir en el Sector 1",
+      desc: "Nave de asalto con cañón pesado y escudo de fábrica. Más lenta, pero pega más fuerte y aguanta un impacto.",
+      frames: ["player_green_0.png", "player_green_1.png", "player_green_2.png"],
+      w: 58,
+      h: 58,
+      pixel: false,
+      accent: "#38f294",
+      shield: true,
+      superName: "TORMENTA EMP",
+      stats: [
+        ["VELOCIDAD", "355 · la más lenta"],
+        ["CADENCIA", "0,19 s"],
+        ["TAMAÑO", "58 × 58 px"],
+        ["ESCUDO INICIAL", "Sí"],
+        ["SÚPER", "Tormenta EMP"],
+        ["SECTOR", "Solo Sector 1"],
+      ],
+      movesTitle: "PODERES",
+      moves: [
+        "Cañón pesado: desde el nivel 1 dispara 2 bolas de fuego por tiro y cada una hace 1,5 de daño",
+        "Empieza con escudo: aguanta el primer impacto sin perder vida",
+        "Súper «TORMENTA EMP»: borra todas las balas enemigas, te devuelve el escudo, hace 3 de daño a todos los enemigos chicos y 28 de daño al jefe",
+        "Solo se puede elegir en el Sector 1",
+      ],
+      notes: [
+        "Es la única que arranca disparando dos proyectiles por tiro; con las mejoras el arma llega a 4 por tiro.",
+        "Es la más lenta de las tres, pero la que más aguanta.",
+        "El súper se carga con la barra SÚPER y se lanza con Espacio (o Num 0) al llegar al 100 %.",
+      ],
+      shots: ["fire"],
+      flight: { fireRate: 0.19, heavy: true },
+    },
+    {
+      id: "ship_nova",
+      kind: "nave",
+      status: "game",
+      name: "N-3 NOVA",
+      sector: 2,
+      sectors: [2, 3],
+      sectorLabel: "SECTORES 2 Y 3",
+      sectorName: "Nebulosa Xeno · Osario Estelar",
+      where: "Obligatoria en los Sectores 2 y 3; en el Sector 1 también se puede elegir",
+      desc: "Nave de exploración profunda con lanza de fotones dorados. Es la nave oficial de la Nebulosa Xeno y del Osario Estelar.",
+      frames: ["player_nova_0.svg", "player_nova_1.svg", "player_nova_2.svg"],
+      w: 70,
+      h: 70,
+      pixel: false,
+      accent: "#ffd447",
+      shield: true,
+      superName: "LLUVIA FOTÓNICA",
+      stats: [
+        ["VELOCIDAD", "390"],
+        ["CADENCIA", "0,145 s · la más rápida"],
+        ["TAMAÑO", "70 × 70 px"],
+        ["ESCUDO INICIAL", "Sí"],
+        ["SÚPER", "Lluvia Fotónica"],
+        ["SECTOR", "Sectores 2 y 3"],
+      ],
+      movesTitle: "PODERES",
+      moves: [
+        "Lanza de fotones dorada: la cadencia más rápida de las tres (0,145 s)",
+        "Empieza con escudo: aguanta el primer impacto sin perder vida",
+        "Súper «LLUVIA FOTÓNICA»: lanza 9 proyectiles dorados en abanico y cada uno hace 6 de daño",
+        "Obligatoria en el Sector 2 (arranca con arma nivel 2) y en el Sector 3 (arranca con arma nivel 3)",
+        "En el Sector 1 también se puede elegir",
+      ],
+      notes: [
+        "En los Sectores 2 y 3 es la única nave disponible: las otras dos quedan bloqueadas en el menú.",
+        "Su súper cubre un abanico amplio hacia arriba con 9 proyectiles.",
+        "El súper se carga con la barra SÚPER y se lanza con Espacio (o Num 0) al llegar al 100 %.",
+      ],
+      shots: ["gold"],
+      flight: { fireRate: 0.145, heavy: false },
+    },
+
     // ---------------------------- PROPUESTAS NUEVAS (para aprobar) ----------------------------
     // Las propuestas nuevas se agregan acá abajo con  status: "candidate".
     // Ejemplo de la forma que tienen:
     // {
     //   id: "enemy_nuevo",
-    //   kind: "enemigo",              // "jefe" o "enemigo"
+    //   kind: "enemigo",              // "jefe", "enemigo" o "nave"
     //   status: "candidate",
     //   name: "NOMBRE DEL SECUAZ",
     //   sector: 3,
@@ -482,6 +610,13 @@ window.BESTIARY_DATA = {
 
   // ===================== MUNICIÓN =====================
   ammo: [
+    {
+      id: "blue",
+      name: "LÁSER DE PLASMA",
+      frames: ["proj_blue_0.png", "proj_blue_1.png", "proj_blue_2.png"],
+      usedBy: "X-1 Valkyrie (tu nave)",
+      pixel: false,
+    },
     {
       id: "orb",
       name: "ORBE",
@@ -507,7 +642,7 @@ window.BESTIARY_DATA = {
       id: "fire",
       name: "BOLA DE FUEGO",
       frames: ["proj_fire_0.png", "proj_fire_1.png", "proj_fire_2.png"],
-      usedBy: "Élite · Nave Nodriza (dirigido)",
+      usedBy: "Élite · Nave Nodriza (dirigido) · G-2 Viper (tu nave)",
       pixel: false,
     },
     {
@@ -521,7 +656,7 @@ window.BESTIARY_DATA = {
       id: "gold",
       name: "PLASMA DORADO",
       frames: ["proj2_gold_0.png", "proj2_gold_1.png"],
-      usedBy: "Espectro Xeno · Leviatán Xeno",
+      usedBy: "Espectro Xeno · Leviatán Xeno · N-3 Nova (tu nave)",
       pixel: false,
     },
     {

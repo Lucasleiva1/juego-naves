@@ -185,6 +185,13 @@ a {
 .sum-chip.game b {
   color: var(--accent-green);
 }
+.sum-chip.ships {
+  border-color: rgba(67, 234, 255, 0.45);
+  color: #a9efff;
+}
+.sum-chip.ships b {
+  color: #43eaff;
+}
 .sum-chip.approved {
   border-color: rgba(56, 242, 148, 0.42);
   color: #7df5be;
@@ -390,6 +397,11 @@ a {
   box-shadow: 0 0 10px rgba(56, 242, 148, 0.7);
 }
 
+.section.s-naves .section-title .mark {
+  background: #43eaff;
+  box-shadow: 0 0 10px rgba(67, 234, 255, 0.75);
+}
+
 .section.s-propuestas .section-title .mark {
   background: var(--accent-gold);
   box-shadow: 0 0 10px rgba(255, 212, 71, 0.7);
@@ -522,6 +534,35 @@ a {
 .role-jefe .role-count {
   background: rgba(255, 212, 71, 0.16);
   color: #ffe38f;
+}
+
+.role-naves .role-title {
+  color: #a9efff;
+}
+
+.role-naves .role-title .mark {
+  background: #43eaff;
+  box-shadow: 0 0 10px rgba(67, 234, 255, 0.75);
+}
+
+.role-naves .role-count {
+  background: rgba(67, 234, 255, 0.14);
+  color: #bdf3ff;
+}
+
+.role-naves .card {
+  border-color: rgba(67, 234, 255, 0.3);
+  background: rgba(9, 18, 42, 0.94);
+}
+
+.role-naves .card:hover,
+.role-naves .card:focus-visible {
+  border-color: rgba(67, 234, 255, 0.85);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 24px rgba(67, 234, 255, 0.22);
+}
+
+.section.s-naves .card {
+  border-color: rgba(67, 234, 255, 0.3);
 }
 
 /* ===================== GRILLA Y TARJETAS ===================== */
@@ -1014,6 +1055,39 @@ a {
   padding: 8px 0;
   font-size: 15px;
   line-height: 1;
+}
+
+.tool-label {
+  padding: 0 4px 0 7px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+}
+
+#shipTools {
+  border-color: rgba(67, 234, 255, 0.36);
+  background: rgba(8, 18, 40, 0.88);
+}
+
+.super-btn {
+  margin-left: 4px;
+  border: 1.5px solid rgba(255, 212, 71, 0.62) !important;
+  background: linear-gradient(90deg, rgba(255, 212, 71, 0.22), rgba(255, 156, 62, 0.22)) !important;
+  color: #ffe38f !important;
+}
+
+.super-btn:hover:not(:disabled) {
+  background: linear-gradient(90deg, #ffd447, #ff9c3e) !important;
+  color: #1b1204 !important;
+  box-shadow: 0 0 16px rgba(255, 212, 71, 0.32);
+}
+
+.super-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  filter: grayscale(0.3);
 }
 
 .zoom-label {

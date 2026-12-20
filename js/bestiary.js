@@ -17,6 +17,12 @@
   const BG_MODES = ["sector", "space", "checker"];
   const BG_LABELS = { sector: "FONDO: SECTOR", space: "FONDO: ESPACIO", checker: "FONDO: CUADROS" };
 
+  // Sprites extra para la simulación de tus naves (drones de práctica y explosiones)
+  const DRONE_FRAMES = ["enemy_blue_0.png", "enemy_blue_1.png", "enemy_blue_2.png", "enemy_blue_3.png"];
+  const EXP_FIRE_FRAMES = ["exp_fire_0.png", "exp_fire_1.png", "exp_fire_2.png", "exp_fire_3.png", "exp_fire_4.png"];
+  const EXP_BLUE_FRAMES = ["exp_blue_0.png", "exp_blue_1.png", "exp_blue_2.png", "exp_blue_3.png", "exp_blue_4.png", "exp_blue_5.png", "exp_blue_6.png"];
+  const EXP_GREEN_FRAMES = ["exp2_green_0.png", "exp2_green_1.png", "exp2_green_2.png", "exp2_green_3.png"];
+
   // ===================== ESTADO =====================
 
   const state = {
@@ -26,6 +32,7 @@
     detailMode: "portrait",
     detailZoom: 0,
     detailBg: "sector",
+    detailTier: 1,
   };
 
   function loadVerdicts() {
@@ -53,10 +60,25 @@
   }
 
   function kindLabel(entry) {
-    return entry.kind === "jefe" ? "JEFE" : "SECUAZ";
+    if (entry.kind === "jefe") return "JEFE";
+    if (entry.kind === "nave") return "TU NAVE";
+    return "SECUAZ";
   }
 
-  // Agrupa las entradas por sector: cada grupo lleva su jefe y sus secuaces
+  function isShip(entry) {
+    return !!entry && entry.kind === "nave";
+  }
+
+  function shipsForSector(sector) {
+    return entries.filter(
+      (e) =>
+        e.status === "game" &&
+        e.kind === "nave" &&
+        (Array.isArray(e.sectors) ? e.sectors : [e.sector]).map(Number).includes(Number(sector))
+    );
+  }
+
+  // Agrupa las criaturas por sector: cada grupo lleva su jefe y sus secuaces
   function groupBySector(list) {
     const map = new Map();
     for (const e of list) {
@@ -70,7 +92,8 @@
         sector,
         items,
         jefes: items.filter((e) => e.kind === "jefe"),
-        secuaces: items.filter((e) => e.kind !== "jefe"),
+        secuaces: items.filter((e) => e.kind === "enemigo"),
+        naves: items.filter((e) => e.kind === "nave"),
       }));
   }
 
@@ -128,7 +151,8 @@
   // ===================== RESUMEN Y PESTAÑAS =====================
 
   function renderHeader() {
-    const gameEntries = entries.filter((e) => e.status === "game");
+    const creatures = entries.filter((e) => e.status === "game" && e.kind !== "nave");
+    const ships = entries.filter((e) => e.status === "game" && e.kind === "nave");
     const cands = entries.filter((e) => e.status === "candidate");
     let approved = 0;
     let rejected = 0;
@@ -139,7 +163,8 @@
       else if (v === "rejected") rejected++;
       else pending++;
     }
-    let html = `<span class="sum-chip game">EN EL JUEGO <b>${gameEntries.length}</b></span>`;
+    let html = `<span class="sum-chip game">EN EL JUEGO <b>${creatures.length}</b></span>`;
+    html += `<span class="sum-chip ships">TUS NAVES <b>${ships.length}</b></span>`;
     if (cands.length) {
       html += `<span class="sum-chip pending">SIN REVISAR <b>${pending}</b></span>`;
       html += `<span class="sum-chip approved">APROBADAS <b>${approved}</b></span>`;
@@ -157,6 +182,7 @@
       { id: "todos", label: "TODOS", count: gameEntries.length },
       { id: "jefes", label: "JEFES", count: gameEntries.filter((e) => e.kind === "jefe").length },
       { id: "secuaces", label: "SECUACES", count: gameEntries.filter((e) => e.kind === "enemigo").length },
+      { id: "naves", label: "NAVES", count: gameEntries.filter((e) => e.kind === "nave").length },
       { id: "propuestas", label: "PROPUESTAS", count: cands.length, cls: "proposals", pending },
       { id: "municion", label: "MUNICIÓN", count: ammo.length },
     ];
@@ -190,25 +216,33 @@
     </div>`;
   }
 
-  // Bloque de un sector: su jefe y sus secuaces, separados en dos filas
+  // Bloque de un sector: su jefe, sus secuaces y tus naves, en filas separadas
   function sectorGroupHTML(group, opts) {
     opts = opts || {};
     const { sector, jefes, secuaces } = group;
-    const all = [...jefes, ...secuaces];
+    const naves = opts.showShips ? shipsForSector(sector) : group.naves || [];
+    const all = [...jefes, ...secuaces, ...naves];
     const boss = bossOfSector(sector);
-    const title = (jefes[0] && jefes[0].name) || (boss && boss.name) || (all[0] && all[0].sectorName) || `SECTOR ${sector}`;
-    const sectorName = (all[0] && all[0].sectorName ? all[0].sectorName.toUpperCase() : "");
-    const meta = [sectorName];
+    const title = (jefes[0] && jefes[0].name) || (boss && boss.name) || (secuaces[0] && secuaces[0].sectorName) || `SECTOR ${sector}`;
+    const sectorName =
+      (secuaces[0] && secuaces[0].sectorName) ||
+      (jefes[0] && jefes[0].sectorName) ||
+      (naves[0] && naves[0].sectorName) ||
+      (boss && boss.sectorName) ||
+      "";
+    const meta = [sectorName.toUpperCase()];
     if (opts.proposals) {
       meta.push(`${all.length} ${all.length === 1 ? "PROPUESTA" : "PROPUESTAS"}`);
     } else {
       if (jefes.length) meta.push(`${jefes.length} ${jefes.length === 1 ? "JEFE" : "JEFES"}`);
       if (secuaces.length) meta.push(`${secuaces.length} ${secuaces.length === 1 ? "SECUAZ" : "SECUACES"}`);
+      if (naves.length) meta.push(`${naves.length} ${naves.length === 1 ? "NAVE" : "NAVES"}`);
     }
 
     let body = "";
     if (jefes.length) body += roleBlockHTML("jefe", jefes.length === 1 ? "JEFE" : "JEFES", jefes);
     if (secuaces.length) body += roleBlockHTML("secuaces", secuaces.length === 1 ? "SECUAZ" : "SECUACES", secuaces);
+    if (naves.length) body += roleBlockHTML("naves", naves.length === 1 ? "TU NAVE" : "TUS NAVES", naves);
 
     return `<div class="sector-group sg-${Number(sector) || 1}">
       <div class="sector-head">
@@ -237,14 +271,18 @@
           : v === "rejected"
             ? `<span class="pill pill-rejected">RECHAZADO</span>`
             : `<span class="pill pill-pending">SIN REVISAR</span>`;
-    const meta = e.kind === "jefe" ? e.waves : `VIDA ${e.stats[0][1]} · ${e.stats[1][1]} PTS`;
+    let meta;
+    if (e.kind === "jefe") meta = e.waves;
+    else if (e.kind === "nave") meta = `SÚPER: ${e.superName}`;
+    else meta = `VIDA ${e.stats[0][1]} · ${e.stats[1][1]} PTS`;
+    const kicker = e.kind === "nave" ? `TU NAVE · ${e.sectorLabel || "SECTOR " + e.sector}` : `${kindLabel(e)} · SECTOR ${e.sector}`;
     return `<button type="button" class="card${cand ? " card-candidate" : ""}${v === "rejected" ? " card-rejected" : ""}" data-id="${e.id}" aria-label="Ver ficha de ${e.name}">
       <div class="card-stage stage-s${e.sector || 1}">
         ${ribbon}
         ${spriteStackHTML(e.frames, e.pixel, e.name)}
       </div>
       <div class="card-body">
-        <span class="card-kicker" style="color:${e.accent || "var(--text-dim)"}">${kindLabel(e)} · SECTOR ${e.sector}</span>
+        <span class="card-kicker" style="color:${e.accent || "var(--text-dim)"}">${kicker}</span>
         <span class="card-name">${e.name}</span>
         <span class="card-meta">${meta}</span>
         <span class="card-foot">${pill}<span class="card-zoom">VER FICHA ▸</span></span>
@@ -275,7 +313,7 @@
       wrap.innerHTML = `<section class="section">
         <div class="section-head">
           <h2 class="section-title"><span class="mark"></span>MUNICIÓN</h2>
-          <span class="section-sub">PROYECTILES QUE USAN LOS JEFES Y SECUACES</span>
+          <span class="section-sub">PROYECTILES DE TUS NAVES, JEFES Y SECUACES</span>
         </div>
         <div class="grid grid-ammo">${ammo.map(ammoCardHTML).join("")}</div>
       </section>`;
@@ -287,8 +325,8 @@
       if (!cands.length) {
         wrap.innerHTML = `<div class="empty-state">
           <h2>NO HAY PROPUESTAS NUEVAS POR AHORA</h2>
-          <p>Acá van a aparecer los jefes y secuaces nuevos <b>antes</b> de entrar al juego: los vas a poder ver en grande, probar en vuelo y decidir si los aprobás o los rechazás.</p>
-          <p class="empty-small">Cada propuesta aparece en el bloque de su sector: el jefe arriba y sus secuaces abajo. Cuando aprobás una, se integra al juego y se suma a la lista de JEFES o SECUACES.</p>
+          <p>Acá van a aparecer los jefes, secuaces y naves nuevos <b>antes</b> de entrar al juego: los vas a poder ver en grande, probar en vuelo y decidir si los aprobás o los rechazás.</p>
+          <p class="empty-small">Cada propuesta aparece en el bloque de su sector: el jefe arriba, sus secuaces al medio y las naves abajo. Cuando aprobás una, se integra al juego y se suma a la lista de JEFES, SECUACES o NAVES.</p>
         </div>`;
         return;
       }
@@ -314,7 +352,7 @@
 
     if (tab === "secuaces") {
       callout.hidden = true;
-      const secuaces = gameEntries.filter((e) => e.kind !== "jefe");
+      const secuaces = gameEntries.filter((e) => e.kind === "enemigo");
       const groups = groupBySector(secuaces);
       wrap.innerHTML = `<section class="section s-enemigos">
         <div class="section-head">
@@ -326,9 +364,16 @@
       return;
     }
 
-    // TODOS: cada jefe con sus secuaces, separados por sector
-    const groups = groupBySector(gameEntries);
-    wrap.innerHTML = groups.map((g) => sectorGroupHTML(g)).join("");
+    if (tab === "naves") {
+      callout.hidden = true;
+      const naves = gameEntries.filter((e) => e.kind === "nave");
+      wrap.innerHTML = sectionHTML("s-naves", "TUS NAVES", `${naves.length} · CON SUS PODERES Y SU SECTOR`, naves);
+      return;
+    }
+
+    // TODOS: cada sector con su jefe, sus secuaces y tus naves
+    const groups = groupBySector(gameEntries.filter((e) => e.kind !== "nave"));
+    wrap.innerHTML = groups.map((g) => sectorGroupHTML(g, { showShips: true })).join("");
 
     if (pending > 0) {
       callout.hidden = false;
@@ -361,8 +406,11 @@
     const notes = (e.notes || []).length
       ? `<h3 class="detail-h">DATOS EXTRA</h3><ul class="detail-list">${e.notes.map((n) => `<li>${n}</li>`).join("")}</ul>`
       : "";
+    const kicker = isShip(e)
+      ? `${isCand ? "PROPUESTA · " : ""}${kindLabel(e)} · ${e.sectorLabel || "SECTOR " + e.sector}${e.sectorName ? " · " + e.sectorName.toUpperCase() : ""}`
+      : `${isCand ? "PROPUESTA · " : ""}${kindLabel(e)} · SECTOR ${e.sector} · ${(e.sectorName || "").toUpperCase()}`;
     $("#detailInfo").innerHTML = `
-      <div class="detail-kicker" style="color:${e.accent || "var(--border-neon)"}">${isCand ? "PROPUESTA · " : ""}${kindLabel(e)} · SECTOR ${e.sector} · ${(e.sectorName || "").toUpperCase()}</div>
+      <div class="detail-kicker" style="color:${e.accent || "var(--border-neon)"}">${kicker}</div>
       <h2 id="detailName" class="detail-name">${e.name}</h2>
       <p class="detail-desc">${e.desc}</p>
       <div class="stat-grid">${stats}</div>
@@ -379,9 +427,12 @@
     if (!e || !slot) return;
 
     if (e.status === "game") {
+      const extra = isShip(e)
+        ? `Tu nave de combate · ${e.where}.`
+        : `Ya está integrado al juego · ${e.waves}${String(e.waves).endsWith("…") ? "" : "."}`;
       slot.innerHTML = `<div class="verdict-box in-game">
         <div class="verdict-title"><span>EN EL JUEGO</span><span class="pill pill-game">APROBADO</span></div>
-        <p class="verdict-text">Ya está integrado al juego · ${e.waves}${String(e.waves).endsWith("…") ? "" : "."}</p>
+        <p class="verdict-text">${extra}</p>
       </div>`;
       return;
     }
@@ -392,7 +443,7 @@
       v === "approved" ? "PROPUESTA APROBADA" : v === "rejected" ? "PROPUESTA RECHAZADA" : "REVISIÓN DE LA PROPUESTA";
     const text =
       v === "approved"
-        ? `¡Aprobada! Queda lista para integrarse al juego: cuando se sume, pasa a la lista de ${e.kind === "jefe" ? "JEFES" : "SECUACES"}.`
+        ? `¡Aprobada! Queda lista para integrarse al juego: cuando se sume, pasa a la lista de ${e.kind === "jefe" ? "JEFES" : e.kind === "nave" ? "NAVES" : "SECUACES"}.`
         : v === "rejected"
           ? "Rechazada: no entra al juego. Podés cambiar la decisión cuando quieras."
           : "Miralá en grande, probala en vuelo y decidí: ¿entra al juego o no?";
@@ -431,7 +482,9 @@
     state.detailMode = "portrait";
     state.detailZoom = 0;
     state.detailBg = "sector";
+    state.detailTier = 1;
     resetSim();
+    resetShipSim();
 
     panel.classList.toggle("candidate", entry.status === "candidate");
     panel.classList.toggle("game-entry", entry.status === "game");
@@ -443,7 +496,9 @@
     document.body.style.overflow = "hidden";
     panel.scrollTop = 0;
 
-    const files = [...entry.frames, "player_nova_0.svg"];
+    const files = [...entry.frames];
+    if (isShip(entry)) files.push(...DRONE_FRAMES, ...EXP_FIRE_FRAMES, ...EXP_BLUE_FRAMES, ...EXP_GREEN_FRAMES);
+    else files.push("player_nova_0.svg");
     for (const k of entry.shots || []) if (ammoById[k]) files.push(...ammoById[k].frames);
     if (entry.flight) {
       for (const sh of entry.flight.shots || []) if (ammoById[sh.key]) files.push(...ammoById[sh.key].frames);
@@ -469,9 +524,23 @@
       b.classList.toggle("active", b.dataset.mode === state.detailMode);
     });
     const portrait = state.detailMode === "portrait";
+    const ship = isShip(state.detail);
     $("#zoomLabel").textContent = "×" + ZOOMS[state.detailZoom];
     $("#zoomMinus").disabled = !portrait || state.detailZoom === 0;
     $("#zoomPlus").disabled = !portrait || state.detailZoom === ZOOMS.length - 1;
+    $("#shipTools").hidden = !ship;
+    const superBtn = $("#btnSuper");
+    if (ship) {
+      superBtn.textContent = `SÚPER: ${state.detail.superName}`;
+      document.querySelectorAll("[data-tier]").forEach((b) => {
+        const on = Number(b.dataset.tier) === state.detailTier;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      syncSuperButton();
+    } else {
+      superBtn.disabled = true;
+    }
     $("#bgCycle").textContent = BG_LABELS[state.detailBg];
     updateCaption();
   }
@@ -481,7 +550,11 @@
     if (!e) return;
     let txt;
     if (state.detailMode === "flight") {
-      txt = "SIMULACIÓN DE VUELO · SE MUEVE Y DISPARA COMO EN EL JUEGO · LA NAVE NOVA DEL PIE ES DE REFERENCIA";
+      if (isShip(e)) {
+        txt = `EN VUELO · ARMA NV. ${state.detailTier} · SÚPER: ${e.superName} (BOTÓN SÚPER) · DRONES DE PRÁCTICA ARRIBA`;
+      } else {
+        txt = "SIMULACIÓN DE VUELO · SE MUEVE Y DISPARA COMO EN EL JUEGO · LA NAVE NOVA DEL PIE ES DE REFERENCIA";
+      }
     } else {
       txt = `RETRATO · TAMAÑO EN EL JUEGO: ${e.w} × ${e.h} PX · ZOOM ×${ZOOMS[state.detailZoom]}`;
     }
@@ -739,6 +812,415 @@
     }
   }
 
+  // --- Simulación de tus naves (disparos reales, niveles de arma 1–4 y súper) ---
+  const shipSim = {
+    px: SCENE_W / 2,
+    py: SCENE_H - 54,
+    dir: 1,
+    fireT: 0.3,
+    bullets: [],
+    drones: [],
+    explosions: [],
+    sparks: [],
+    flash: 0,
+    shock: 0,
+    shockR: 0,
+    shockRgb: "91, 231, 255",
+    banner: null,
+    superCd: 0,
+    glow: 0,
+    shield: false,
+  };
+
+  function resetShipSim() {
+    const e = state.detail;
+    shipSim.px = SCENE_W / 2;
+    shipSim.py = SCENE_H - 54;
+    shipSim.dir = 1;
+    shipSim.fireT = 0.3;
+    shipSim.bullets = [];
+    shipSim.explosions = [];
+    shipSim.sparks = [];
+    shipSim.flash = 0;
+    shipSim.shock = 0;
+    shipSim.shockR = 0;
+    shipSim.banner = null;
+    shipSim.superCd = 0;
+    shipSim.glow = 0;
+    shipSim.shield = !!(e && e.shield);
+    shipSim.drones = [];
+    const spots = [84, 197, 310, 423, 536];
+    const hps = [3, 5, 4, 5, 3];
+    for (let i = 0; i < spots.length; i++) {
+      shipSim.drones.push({
+        baseX: spots[i],
+        baseY: i % 2 === 0 ? 82 : 114,
+        x: spots[i],
+        y: 90,
+        w: 42,
+        h: 38,
+        hp: hps[i],
+        maxHp: hps[i],
+        dead: false,
+        respawn: 0,
+        phase: i * 1.7,
+        hit: 0,
+      });
+    }
+    syncSuperButton();
+  }
+
+  function syncSuperButton() {
+    const btn = $("#btnSuper");
+    if (!btn || !state.detail) return;
+    const cooling = shipSim.superCd > 0;
+    btn.classList.toggle("cooling", cooling);
+    btn.disabled = state.detailMode !== "flight" || cooling;
+  }
+
+  function shipBanner(text, sub, color) {
+    shipSim.banner = { text, sub, color, timer: 1.5 };
+  }
+
+  function addExplosion(x, y, frames, size, dur) {
+    shipSim.explosions.push({ x, y, frames, size, dur: dur || 0.062, t: 0 });
+  }
+
+  function addSparks(x, y, rgb, count) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 40 + Math.random() * 110;
+      shipSim.sparks.push({
+        x,
+        y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        life: 0.22 + Math.random() * 0.18,
+        max: 0.4,
+        rgb,
+        size: 1.5 + Math.random() * 2,
+      });
+    }
+  }
+
+  function damageDrone(d, dmg, hx, hy) {
+    if (d.dead) return;
+    d.hp -= dmg;
+    d.hit = 0.12;
+    if (d.hp <= 0) {
+      d.dead = true;
+      d.respawn = 1.25;
+      addExplosion(d.x, d.y, EXP_FIRE_FRAMES, 66);
+      addSparks(d.x, d.y, "255, 180, 90", 7);
+    } else {
+      addSparks(hx != null ? hx : d.x, hy != null ? hy : d.y, "99, 236, 255", 4);
+    }
+  }
+
+  function fireShipSuper() {
+    const e = state.detail;
+    if (!e || !isShip(e) || state.detailMode !== "flight" || shipSim.superCd > 0) return;
+    shipSim.superCd = 1.8;
+    const py = shipSim.py;
+
+    if (e.id === "ship_white") {
+      shipBanner("SÚPER VALKYRIE", "LANZA ORBITAL", "#43eaff");
+      shipSim.flash = 0.55;
+      shipSim.shock = 1;
+      shipSim.shockR = 330;
+      shipSim.shockRgb = "67, 234, 255";
+      addExplosion(SCENE_W / 2, SCENE_H * 0.42, EXP_BLUE_FRAMES, 330, 0.06);
+      for (const d of shipSim.drones) damageDrone(d, 999, d.x, d.y);
+    } else if (e.id === "ship_green") {
+      shipBanner("SÚPER VIPER", "TORMENTA EMP", "#38f294");
+      shipSim.shield = true;
+      shipSim.glow = 1;
+      shipSim.shock = 1;
+      shipSim.shockR = 210;
+      shipSim.shockRgb = "56, 242, 148";
+      addExplosion(shipSim.px, py, EXP_GREEN_FRAMES, 190, 0.065);
+      for (const d of shipSim.drones) damageDrone(d, 3, d.x, d.y);
+    } else {
+      shipBanner("SÚPER NOVA", "LLUVIA FOTÓNICA", "#ffd447");
+      shipSim.glow = 1;
+      const bolts = 9;
+      const speed = 468;
+      for (let i = 0; i < bolts; i++) {
+        const angle = -0.62 + (i * 1.24) / (bolts - 1);
+        shipSim.bullets.push({
+          x: shipSim.px,
+          y: py - 24,
+          vx: Math.sin(angle) * speed,
+          vy: -Math.cos(angle) * speed,
+          w: 19,
+          h: 34,
+          dmg: 6,
+          big: true,
+          key: "gold",
+          anim: Math.random() * 2,
+        });
+      }
+      addExplosion(shipSim.px, py, EXP_GREEN_FRAMES, 150, 0.065);
+      addSparks(shipSim.px, py - 10, "255, 212, 71", 10);
+    }
+    syncSuperButton();
+  }
+
+  // Mismos disparos que _firePlayerWeapons de game.js (velocidad ajustada al tamaño del lienzo)
+  function fireShipWeapons(e) {
+    const cfg = e.flight || {};
+    const heavy = !!cfg.heavy;
+    const tier = state.detailTier;
+    const dmg = heavy ? 1.5 : 1;
+    const key = (e.shots && e.shots[0]) || "blue";
+    const px = shipSim.px;
+    const py = shipSim.py;
+    const V = 0.5;
+    const shoot = (ox, oy, vx, vy, big) => {
+      shipSim.bullets.push({
+        x: px + ox,
+        y: py + oy,
+        vx: vx * V,
+        vy: vy * V,
+        w: big ? 16 : 12,
+        h: big ? 30 : 24,
+        dmg: big ? dmg + 0.5 : dmg,
+        big: !!big,
+        key,
+        anim: Math.random() * 2,
+      });
+    };
+
+    if (tier === 1) {
+      if (heavy) {
+        shoot(-13, -18, 0, -720, false);
+        shoot(13, -18, 0, -720, false);
+      } else {
+        shoot(0, -28, 0, -790, true);
+      }
+    } else if (tier === 2) {
+      shoot(-14, -18, 0, -790, false);
+      shoot(14, -18, 0, -790, false);
+    } else if (tier === 3) {
+      shoot(0, -30, 0, -820, true);
+      shoot(-18, -14, -85, -770, false);
+      shoot(18, -14, 85, -770, false);
+    } else {
+      shoot(-10, -28, 0, -840, true);
+      shoot(10, -28, 0, -840, true);
+      shoot(-24, -12, -135, -760, false);
+      shoot(24, -12, 135, -760, false);
+    }
+    if (shipSim.bullets.length > 160) shipSim.bullets.splice(0, shipSim.bullets.length - 160);
+  }
+
+  function drawShipFlight(e, dt, t) {
+    const w = e.w || 54;
+    const h = e.h || 74;
+    const frames = e.frames || [];
+    const cfg = e.flight || {};
+
+    // Vaivén suave de la nave
+    const left = 48;
+    const right = SCENE_W - 48;
+    shipSim.px += shipSim.dir * 92 * dt;
+    if (shipSim.px >= right) {
+      shipSim.px = right;
+      shipSim.dir = -1;
+    } else if (shipSim.px <= left) {
+      shipSim.px = left;
+      shipSim.dir = 1;
+    }
+    const px = shipSim.px;
+    const py = shipSim.py;
+
+    if (shipSim.superCd > 0) {
+      shipSim.superCd = Math.max(0, shipSim.superCd - dt);
+      if (shipSim.superCd === 0) syncSuperButton();
+    }
+    if (shipSim.glow > 0) shipSim.glow = Math.max(0, shipSim.glow - dt * 2.4);
+    if (shipSim.flash > 0) shipSim.flash = Math.max(0, shipSim.flash - dt);
+    if (shipSim.shock > 0) shipSim.shock = Math.max(0, shipSim.shock - dt * 1.8);
+
+    // Drones de práctica arriba
+    for (const d of shipSim.drones) {
+      if (d.dead) {
+        d.respawn -= dt;
+        if (d.respawn <= 0) {
+          d.dead = false;
+          d.hp = d.maxHp;
+          d.x = d.baseX;
+          d.y = d.baseY;
+          d.hit = 0;
+        }
+        continue;
+      }
+      d.x = d.baseX + Math.sin(t * 0.85 + d.phase) * 24;
+      d.y = d.baseY + Math.cos(t * 1.5 + d.phase) * 7;
+      if (d.hit > 0) d.hit = Math.max(0, d.hit - dt);
+    }
+
+    // Disparo automático con la cadencia real de la nave
+    shipSim.fireT -= dt;
+    if (shipSim.fireT <= 0) {
+      fireShipWeapons(e);
+      shipSim.fireT = cfg.fireRate || 0.16;
+    }
+
+    // Balas: movimiento y choque contra los drones
+    for (let i = shipSim.bullets.length - 1; i >= 0; i--) {
+      const b = shipSim.bullets[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.anim += dt * 16;
+      if (b.y < -40 || b.x < -30 || b.x > SCENE_W + 30) {
+        shipSim.bullets.splice(i, 1);
+        continue;
+      }
+      let hit = false;
+      for (const d of shipSim.drones) {
+        if (d.dead) continue;
+        if (Math.abs(b.x - d.x) < (b.w + d.w) * 0.45 && Math.abs(b.y - d.y) < (b.h + d.h) * 0.45) {
+          damageDrone(d, b.dmg, b.x, b.y);
+          hit = true;
+          break;
+        }
+      }
+      if (hit) shipSim.bullets.splice(i, 1);
+    }
+
+    // Explosiones, chispas y cartel del súper
+    for (let i = shipSim.explosions.length - 1; i >= 0; i--) {
+      const ex = shipSim.explosions[i];
+      ex.t += dt;
+      if (Math.floor(ex.t / ex.dur) >= ex.frames.length) shipSim.explosions.splice(i, 1);
+    }
+    for (let i = shipSim.sparks.length - 1; i >= 0; i--) {
+      const s = shipSim.sparks[i];
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.vx *= 0.98;
+      s.vy *= 0.98;
+      s.life -= dt;
+      if (s.life <= 0) shipSim.sparks.splice(i, 1);
+    }
+    if (shipSim.banner) {
+      shipSim.banner.timer -= dt;
+      if (shipSim.banner.timer <= 0) shipSim.banner = null;
+    }
+
+    // ---- Dibujo ----
+    for (const d of shipSim.drones) {
+      if (d.dead) continue;
+      if (d.hit > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 60);
+      }
+      drawSprite(frameAt(DRONE_FRAMES, t, 6), d.x, d.y, d.w, d.h, false);
+      if (d.hit > 0) ctx.restore();
+      const bw = 34;
+      ctx.fillStyle = "rgba(4, 10, 24, 0.85)";
+      ctx.fillRect(d.x - bw / 2, d.y + d.h / 2 + 4, bw, 4);
+      ctx.fillStyle = d.hp <= 1 ? "#ff5a4a" : "#38f294";
+      ctx.fillRect(d.x - bw / 2 + 1, d.y + d.h / 2 + 5, (bw - 2) * Math.max(0, d.hp / d.maxHp), 2);
+    }
+
+    // Halo de la nave
+    const rgbS = hexToRgb(e.accent || "#2ce6ff");
+    const halo = ctx.createRadialGradient(px, py + 10, 4, px, py + 10, 66 + shipSim.glow * 90);
+    halo.addColorStop(0, `rgba(${rgbS}, ${0.28 + shipSim.glow * 0.45})`);
+    halo.addColorStop(1, `rgba(${rgbS}, 0)`);
+    ctx.fillStyle = halo;
+    ctx.fillRect(px - 180, py - 160, 360, 250);
+
+    // Nave del jugador con sus frames reales
+    drawSprite(frameAt(frames, t, 12), px, py, w, h, false);
+
+    // Escudo
+    if (shipSim.shield) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(91, 231, 255, 0.85)";
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = "#5be7ff";
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(px, py, 40 + Math.sin(t * 8) * 2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Balas de la nave
+    for (const b of shipSim.bullets) {
+      const a = ammoById[b.key];
+      const files = (a && a.frames) || [];
+      if (!files.length) continue;
+      const img = getImg(files[Math.floor(b.anim) % files.length]);
+      drawSprite(img, b.x, b.y, b.w, b.h, false);
+    }
+
+    // Explosiones
+    for (const ex of shipSim.explosions) {
+      const idx = Math.floor(ex.t / ex.dur);
+      if (idx >= ex.frames.length) continue;
+      drawSprite(getImg(ex.frames[idx]), ex.x, ex.y, ex.size, ex.size, false);
+    }
+
+    // Onda expansiva del súper
+    if (shipSim.shock > 0) {
+      const k = 1 - shipSim.shock;
+      ctx.save();
+      ctx.strokeStyle = `rgba(${shipSim.shockRgb}, ${shipSim.shock * 0.8})`;
+      ctx.lineWidth = 3 + shipSim.shock * 3;
+      ctx.beginPath();
+      ctx.arc(SCENE_W / 2, SCENE_H * 0.45, 20 + k * shipSim.shockR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Chispas
+    for (const s of shipSim.sparks) {
+      ctx.globalAlpha = Math.max(0, s.life / s.max);
+      ctx.fillStyle = `rgb(${s.rgb})`;
+      ctx.fillRect(s.x - s.size / 2, s.y - s.size / 2, s.size, s.size);
+    }
+    ctx.globalAlpha = 1;
+
+    // Destello de la Lanza Orbital
+    if (shipSim.flash > 0) {
+      ctx.fillStyle = `rgba(210, 245, 255, ${Math.min(0.55, shipSim.flash * 1.1)})`;
+      ctx.fillRect(0, 0, SCENE_W, SCENE_H);
+    }
+
+    // Cartel del súper
+    if (shipSim.banner) {
+      const b = shipSim.banner;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, b.timer * 2.6);
+      ctx.textAlign = "center";
+      ctx.font = '13px "Press Start 2P", Consolas, monospace';
+      ctx.fillStyle = b.color;
+      ctx.shadowColor = b.color;
+      ctx.shadowBlur = 14;
+      ctx.fillText(b.text, SCENE_W / 2, 32);
+      ctx.shadowBlur = 0;
+      ctx.font = '9px "Press Start 2P", Consolas, monospace';
+      ctx.fillStyle = "#f4f7ff";
+      ctx.fillText(b.sub, SCENE_W / 2, 52);
+      ctx.restore();
+    }
+
+    // Indicadores
+    ctx.save();
+    ctx.font = '8px "Press Start 2P", Consolas, monospace';
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(180, 215, 255, 0.85)";
+    ctx.fillText(`ARMA NV.${state.detailTier}`, 12, SCENE_H - 12);
+    ctx.textAlign = "right";
+    ctx.fillStyle = shipSim.superCd > 0 ? "rgba(180, 215, 255, 0.45)" : e.accent || "#2ce6ff";
+    ctx.fillText(shipSim.superCd > 0 ? "SÚPER CARGANDO" : "SÚPER LISTO", SCENE_W - 12, SCENE_H - 12);
+    ctx.restore();
+  }
+
   let animHandle = null;
   let lastTs = 0;
   let sceneT = 0;
@@ -771,8 +1253,12 @@
     const e = state.detail;
     if (!e) return;
     drawBackground(state.detailBg, e.sector, sceneT);
-    if (state.detailMode === "flight") drawFlight(e, dt, sceneT);
-    else drawPortrait(e, sceneT);
+    if (state.detailMode === "flight") {
+      if (isShip(e)) drawShipFlight(e, dt, sceneT);
+      else drawFlight(e, dt, sceneT);
+    } else {
+      drawPortrait(e, sceneT);
+    }
   }
 
   // ===================== EVENTOS =====================
@@ -835,10 +1321,22 @@
     document.querySelectorAll("[data-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.detailMode = btn.dataset.mode;
-        if (state.detailMode === "flight") resetSim();
+        if (state.detailMode === "flight") {
+          resetSim();
+          resetShipSim();
+        }
         syncTools();
       });
     });
+
+    document.querySelectorAll("[data-tier]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.detailTier = Math.min(4, Math.max(1, Number(btn.dataset.tier) || 1));
+        syncTools();
+      });
+    });
+
+    $("#btnSuper").addEventListener("click", fireShipSuper);
     $("#zoomMinus").addEventListener("click", () => {
       state.detailZoom = Math.max(0, state.detailZoom - 1);
       syncTools();
