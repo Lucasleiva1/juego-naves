@@ -69,15 +69,6 @@
     return !!entry && entry.kind === "nave";
   }
 
-  function shipsForSector(sector) {
-    return entries.filter(
-      (e) =>
-        e.status === "game" &&
-        e.kind === "nave" &&
-        (Array.isArray(e.sectors) ? e.sectors : [e.sector]).map(Number).includes(Number(sector))
-    );
-  }
-
   // Agrupa las criaturas por sector: cada grupo lleva su jefe y sus secuaces
   function groupBySector(list) {
     const map = new Map();
@@ -216,11 +207,11 @@
     </div>`;
   }
 
-  // Bloque de un sector: su jefe, sus secuaces y tus naves, en filas separadas
+  // Bloque de un sector: su jefe y sus secuaces (y naves candidatas, si las hay)
   function sectorGroupHTML(group, opts) {
     opts = opts || {};
     const { sector, jefes, secuaces } = group;
-    const naves = opts.showShips ? shipsForSector(sector) : group.naves || [];
+    const naves = group.naves || [];
     const all = [...jefes, ...secuaces, ...naves];
     const boss = bossOfSector(sector);
     const title = (jefes[0] && jefes[0].name) || (boss && boss.name) || (secuaces[0] && secuaces[0].sectorName) || `SECTOR ${sector}`;
@@ -367,13 +358,17 @@
     if (tab === "naves") {
       callout.hidden = true;
       const naves = gameEntries.filter((e) => e.kind === "nave");
-      wrap.innerHTML = sectionHTML("s-naves", "TUS NAVES", `${naves.length} · CON SUS PODERES Y SU SECTOR`, naves);
+      wrap.innerHTML = sectionHTML("s-naves", "TUS NAVES", `${naves.length} · CON SUS PODERES · SIRVEN EN LOS 3 NIVELES`, naves);
       return;
     }
 
-    // TODOS: cada sector con su jefe, sus secuaces y tus naves
+    // TODOS: tus naves una sola vez arriba de todo y después cada sector con su jefe y sus secuaces
+    const ships = gameEntries.filter((e) => e.kind === "nave");
     const groups = groupBySector(gameEntries.filter((e) => e.kind !== "nave"));
-    wrap.innerHTML = groups.map((g) => sectorGroupHTML(g, { showShips: true })).join("");
+    const shipsBlock = ships.length
+      ? sectionHTML("s-naves s-naves-top", "TUS NAVES", `${ships.length} · CON SUS PODERES · SIRVEN EN LOS 3 NIVELES`, ships)
+      : "";
+    wrap.innerHTML = shipsBlock + groups.map((g) => sectorGroupHTML(g)).join("");
 
     if (pending > 0) {
       callout.hidden = false;

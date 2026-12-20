@@ -40,8 +40,8 @@ Cada 3 oleadas aparece un jefe y el escenario cambia de sector (se repiten cada 
 
 `bestiario.html` es una página aparte del juego (se abre desde el botón **BESTIARIO · JEFES, SECUACES Y NAVES** del menú principal) que documenta a todos los jefes, secuaces, tus naves y proyectiles:
 
-- **TODOS**: cada sector aparece en su propio bloque con el jefe arriba, sus secuaces al medio y tus naves disponibles abajo.
-- **JEFES / SECUACES / NAVES / MUNICIÓN**: los jefes sueltos, los secuaces agrupados por el jefe de su sector, las tres naves del jugador con sus poderes, súper y sector, y los proyectiles de todos. Cada ficha tiene datos, ataques o poderes, vista ampliada con zoom, fondos (sector, espacio o cuadriculado para ver la transparencia) y una simulación de vuelo: las criaturas se mueven y disparan como en el juego, y tus naves disparan de verdad con los niveles de arma 1 a 4 y el botón **SÚPER**.
+- **TODOS**: tus naves aparecen una sola vez arriba de todo (sirven para cualquier nivel) y después cada sector tiene su bloque con el jefe arriba y sus secuaces al medio.
+- **JEFES / SECUACES / NAVES / MUNICIÓN**: los jefes sueltos, los secuaces agrupados por el jefe de su sector, las tres naves del jugador con sus poderes, súper y niveles, y los proyectiles de todos. Cada ficha tiene datos, ataques o poderes, vista ampliada con zoom, fondos (sector, espacio o cuadriculado para ver la transparencia) y una simulación de vuelo: las criaturas se mueven y disparan como en el juego, y tus naves disparan de verdad con los niveles de arma 1 a 4 y el botón **SÚPER**.
 - **PROPUESTAS**: acá aparecen los jefes, secuaces y naves nuevos antes de entrar al juego, también agrupados por sector. Cada propuesta se revisa en grande y en vuelo, y se decide con **APROBAR**, **RECHAZAR** o **SIN REVISAR**. Las decisiones se guardan en el navegador (`localStorage`) y se pueden bajar como `bestiario-decisiones.json`.
 - Las propuestas se cargan en `js/bestiary-data.js` con `status: "candidate"` (las instrucciones están al principio del archivo). Cuando se aprueba una, se integra al juego y se cambia a `status: "game"`.
 
