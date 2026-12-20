@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BESTIARIO — Galactic Invaders DX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="bestiario.css" />
+</head>
+<body>
+  <div class="bestiary-shell">
+    <header class="bestiary-top">
+      <div class="top-left">
+        <a class="back-link" href="index.html">← VOLVER AL JUEGO</a>
+        <div class="badge-dx">ARCHIVO DE COMBATE</div>
+        <h1 class="bestiary-title">BESTIARIO</h1>
+        <p class="bestiary-sub">JEFES, ENEMIGOS Y MUNICIÓN DE GALACTIC INVADERS DX</p>
+      </div>
+      <div class="top-right">
+        <div id="summary" class="summary" aria-live="polite"></div>
+        <button id="btnExport" class="ghost-btn" hidden>DESCARGAR DECISIONES</button>
+      </div>
+    </header>
+
+    <nav id="tabs" class="tabs" role="tablist" aria-label="Secciones del bestiario"></nav>
+
+    <div id="callout" class="callout" hidden></div>
+
+    <main id="content"></main>
+
+    <footer class="bestiary-foot">
+      <p><b>CÓMO FUNCIONA:</b> los jefes y enemigos que ya están en el juego aparecen como documentación. Las <b>propuestas nuevas</b> llegan primero a la pestaña PROPUESTAS: ahí las mirás en grande, las probás en vuelo y decidís si se aprueban o se rechazan. Recién cuando se aprueban se integran al juego.</p>
+    </footer>
+  </div>
+
+  <!-- Ficha detallada -->
+  <div id="detailOverlay" class="detail-overlay" aria-hidden="true">
+    <div id="detailPanel" class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detailName" tabindex="-1">
+      <button id="detailClose" class="detail-close" title="Cerrar (Esc)" aria-label="Cerrar ficha">✕</button>
+
+      <div class="detail-stage">
+        <canvas id="detailCanvas" width="620" height="360" aria-label="Vista del sprite"></canvas>
+        <div class="stage-tools">
+          <div class="tool-group" role="group" aria-label="Modo de vista">
+            <button class="tool-btn active" data-mode="portrait">RETRATO</button>
+            <button class="tool-btn" data-mode="flight">EN VUELO</button>
+          </div>
+          <div class="tool-group" role="group" aria-label="Zoom">
+            <button class="tool-btn" id="zoomMinus" aria-label="Alejar">−</button>
+            <span id="zoomLabel" class="zoom-label">×1</span>
+            <button class="tool-btn" id="zoomPlus" aria-label="Acercar">+</button>
+          </div>
+          <button class="tool-btn" id="bgCycle">FONDO: SECTOR</button>
+        </div>
+        <div id="stageCaption" class="stage-caption"></div>
+      </div>
+
+      <div id="detailInfo" class="detail-info"></div>
+    </div>
+  </div>
+
+  <script src="js/bestiary-data.js"></script>
+  <script src="js/bestiary.js"></script>
+</body>
+</html>
