@@ -9,7 +9,8 @@
      APROBAR / RECHAZAR / SIN REVISAR. (Los sprites en pixel art llevan  pixel: true.)
   4. Cuando se aprueba y se integra al juego, cambiar  status: "game"  y borrar la decisión guardada.
   Para jefes, completar "flight" (de dónde salen los disparos) para que la simulación de vuelo sea fiel.
-  Para naves (kind: "nave"), copiar una de las de arriba: usan sectors: [1], sectorLabel, superName, shield y flight: { fireRate, heavy }.
+  Para naves (kind: "nave"), copiar una de las de arriba: usan sectors: [1, 2, 3], sectorLabel, superName, shield y flight: { fireRate, heavy }.
+  Las naves y los niveles son independientes: sectors indica en qué niveles se puede elegir la nave (las tres del juego van en 1, 2 y 3).
 */
 
 window.BESTIARY_DATA = {
@@ -459,16 +460,16 @@ window.BESTIARY_DATA = {
     },
 
     // ---------------------------- TUS NAVES ----------------------------
+    // Cualquier nave se puede jugar en cualquier nivel: las naves y los niveles son independientes.
     {
       id: "ship_white",
       kind: "nave",
       status: "game",
       name: "X-1 VALKYRIE",
       sector: 1,
-      sectors: [1],
-      sectorLabel: "SECTOR 1",
-      sectorName: "Invasión Clásica",
-      where: "Solo se puede elegir en el Sector 1",
+      sectors: [1, 2, 3],
+      sectorLabel: "TODOS LOS NIVELES",
+      where: "Se puede elegir en cualquier nivel (Sector 1, 2 o 3)",
       desc: "La nave insignia del escuadrón. Es la más rápida de las tres y su súper limpia la pantalla en un instante.",
       frames: ["player_white_0.png", "player_white_1.png", "player_white_2.png"],
       w: 54,
@@ -483,7 +484,7 @@ window.BESTIARY_DATA = {
         ["TAMAÑO", "54 × 74 px"],
         ["ESCUDO INICIAL", "No"],
         ["SÚPER", "Lanza Orbital"],
-        ["SECTOR", "Solo Sector 1"],
+        ["NIVELES", "1, 2 y 3"],
       ],
       movesTitle: "PODERES",
       moves: [
@@ -491,11 +492,12 @@ window.BESTIARY_DATA = {
         "Al subir el arma suma disparos laterales en abanico y hace más daño",
         "La nave más veloz de las tres (velocidad 415)",
         "Súper «LANZA ORBITAL»: borra todas las balas enemigas, destruye al instante a todos los enemigos chicos y hace 18 de daño al jefe",
-        "Solo se puede elegir en el Sector 1",
+        "Se puede jugar en cualquier nivel: Sector 1, 2 o 3",
       ],
       notes: [
         "Es la nave que viene elegida por defecto al abrir el juego.",
         "No empieza con escudo: el escudo se consigue con el pickup «ESCUDO + EMP».",
+        "En los Sectores 2 y 3 arranca con el arma mejorada del nivel (nivel 2 y nivel 3), igual que las otras naves.",
         "El súper se carga con la barra SÚPER y se lanza con Espacio (o Num 0) al llegar al 100 %.",
       ],
       shots: ["blue"],
@@ -507,10 +509,9 @@ window.BESTIARY_DATA = {
       status: "game",
       name: "G-2 VIPER",
       sector: 1,
-      sectors: [1],
-      sectorLabel: "SECTOR 1",
-      sectorName: "Invasión Clásica",
-      where: "Solo se puede elegir en el Sector 1",
+      sectors: [1, 2, 3],
+      sectorLabel: "TODOS LOS NIVELES",
+      where: "Se puede elegir en cualquier nivel (Sector 1, 2 o 3)",
       desc: "Nave de asalto con cañón pesado y escudo de fábrica. Más lenta, pero pega más fuerte y aguanta un impacto.",
       frames: ["player_green_0.png", "player_green_1.png", "player_green_2.png"],
       w: 58,
@@ -525,18 +526,19 @@ window.BESTIARY_DATA = {
         ["TAMAÑO", "58 × 58 px"],
         ["ESCUDO INICIAL", "Sí"],
         ["SÚPER", "Tormenta EMP"],
-        ["SECTOR", "Solo Sector 1"],
+        ["NIVELES", "1, 2 y 3"],
       ],
       movesTitle: "PODERES",
       moves: [
         "Cañón pesado: desde el nivel 1 dispara 2 bolas de fuego por tiro y cada una hace 1,5 de daño",
         "Empieza con escudo: aguanta el primer impacto sin perder vida",
         "Súper «TORMENTA EMP»: borra todas las balas enemigas, te devuelve el escudo, hace 3 de daño a todos los enemigos chicos y 28 de daño al jefe",
-        "Solo se puede elegir en el Sector 1",
+        "Se puede jugar en cualquier nivel: Sector 1, 2 o 3",
       ],
       notes: [
         "Es la única que arranca disparando dos proyectiles por tiro; con las mejoras el arma llega a 4 por tiro.",
         "Es la más lenta de las tres, pero la que más aguanta.",
+        "En los Sectores 2 y 3 arranca con el arma mejorada del nivel (nivel 2 y nivel 3), igual que las otras naves.",
         "El súper se carga con la barra SÚPER y se lanza con Espacio (o Num 0) al llegar al 100 %.",
       ],
       shots: ["fire"],
@@ -548,11 +550,10 @@ window.BESTIARY_DATA = {
       status: "game",
       name: "N-3 NOVA",
       sector: 2,
-      sectors: [2, 3],
-      sectorLabel: "SECTORES 2 Y 3",
-      sectorName: "Nebulosa Xeno · Osario Estelar",
-      where: "Obligatoria en los Sectores 2 y 3; en el Sector 1 también se puede elegir",
-      desc: "Nave de exploración profunda con lanza de fotones dorados. Es la nave oficial de la Nebulosa Xeno y del Osario Estelar.",
+      sectors: [1, 2, 3],
+      sectorLabel: "TODOS LOS NIVELES",
+      where: "Se puede elegir en cualquier nivel (Sector 1, 2 o 3)",
+      desc: "Nave de exploración profunda con lanza de fotones dorados. Tiene la cadencia más rápida de las tres y escudo de fábrica.",
       frames: ["player_nova_0.svg", "player_nova_1.svg", "player_nova_2.svg"],
       w: 70,
       h: 70,
@@ -566,18 +567,18 @@ window.BESTIARY_DATA = {
         ["TAMAÑO", "70 × 70 px"],
         ["ESCUDO INICIAL", "Sí"],
         ["SÚPER", "Lluvia Fotónica"],
-        ["SECTOR", "Sectores 2 y 3"],
+        ["NIVELES", "1, 2 y 3"],
       ],
       movesTitle: "PODERES",
       moves: [
         "Lanza de fotones dorada: la cadencia más rápida de las tres (0,145 s)",
         "Empieza con escudo: aguanta el primer impacto sin perder vida",
         "Súper «LLUVIA FOTÓNICA»: lanza 9 proyectiles dorados en abanico y cada uno hace 6 de daño",
-        "Obligatoria en el Sector 2 (arranca con arma nivel 2) y en el Sector 3 (arranca con arma nivel 3)",
-        "En el Sector 1 también se puede elegir",
+        "Se puede jugar en cualquier nivel: Sector 1, 2 o 3",
       ],
       notes: [
-        "En los Sectores 2 y 3 es la única nave disponible: las otras dos quedan bloqueadas en el menú.",
+        "Se puede elegir en cualquier nivel, igual que la Valkyrie y la Viper.",
+        "En los Sectores 2 y 3 arranca con el arma mejorada del nivel (nivel 2 y nivel 3).",
         "Su súper cubre un abanico amplio hacia arriba con 9 proyectiles.",
         "El súper se carga con la barra SÚPER y se lanza con Espacio (o Num 0) al llegar al 100 %.",
       ],

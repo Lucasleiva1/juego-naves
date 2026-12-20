@@ -372,7 +372,6 @@ class GalacticInvadersGame {
         document.querySelectorAll(".sector-btn").forEach((b) => b.classList.remove("selected"));
         btn.classList.add("selected");
         this.selectedSector = Number(btn.dataset.sector) || 1;
-        if (this.selectedSector > 1) this.selectedShip = "nova";
         this._syncShipCards();
         sound.enemyHit();
       });
@@ -440,10 +439,8 @@ class GalacticInvadersGame {
   }
 
   _syncShipCards() {
-    this.ui.shipSelect.dataset.sector = String(this.selectedSector);
     document.querySelectorAll(".ship-card").forEach((card) => {
       const selected = card.dataset.ship === this.selectedShip;
-      card.disabled = this.selectedSector > 1 && !selected;
       card.classList.toggle("selected", selected);
       card.setAttribute("aria-pressed", String(selected));
     });
@@ -562,7 +559,8 @@ class GalacticInvadersGame {
 
   startNewRun() {
     sound.unlock();
-    this.activeShip = this.selectedSector > 1 ? "nova" : this.selectedShip;
+    // La nave elegida y el nivel elegido son independientes: cualquier nave juega cualquier nivel.
+    this.activeShip = this.selectedShip;
     this._resetRunState();
     const startWave = this.selectedSector === 3 ? 7 : this.selectedSector === 2 ? 4 : 1;
     if (this.selectedSector === 2) {

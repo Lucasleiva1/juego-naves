@@ -45,13 +45,17 @@ Cada 3 oleadas aparece un jefe y el escenario cambia de sector (se repiten cada 
 - **PROPUESTAS**: acá aparecen los jefes, secuaces y naves nuevos antes de entrar al juego, también agrupados por sector. Cada propuesta se revisa en grande y en vuelo, y se decide con **APROBAR**, **RECHAZAR** o **SIN REVISAR**. Las decisiones se guardan en el navegador (`localStorage`) y se pueden bajar como `bestiario-decisiones.json`.
 - Las propuestas se cargan en `js/bestiary-data.js` con `status: "candidate"` (las instrucciones están al principio del archivo). Cuando se aprueba una, se integra al juego y se cambia a `status: "game"`.
 
-### Tus naves y su sector
+### Tus naves y tu nivel
 
-| Nave | Sector | Velocidad | Cadencia | Escudo inicial | Súper |
+Las naves y los niveles son independientes: elegís la nave que quieras y el nivel que quieras, y podés pasarte los tres niveles con la misma nave.
+
+| Nave | Niveles | Velocidad | Cadencia | Escudo inicial | Súper |
 | --- | --- | --- | --- | --- | --- |
-| X-1 Valkyrie | Solo Sector 1 | 415 | 0,16 s | No | Lanza Orbital |
-| G-2 Viper | Solo Sector 1 | 355 | 0,19 s | Sí | Tormenta EMP (cañón pesado, daño ×1,5) |
-| N-3 Nova | Obligatoria en Sectores 2 y 3; también en el 1 | 390 | 0,145 s | Sí | Lluvia Fotónica |
+| X-1 Valkyrie | 1, 2 y 3 | 415 | 0,16 s | No | Lanza Orbital |
+| G-2 Viper | 1, 2 y 3 | 355 | 0,19 s | Sí | Tormenta EMP (cañón pesado, daño ×1,5) |
+| N-3 Nova | 1, 2 y 3 | 390 | 0,145 s | Sí | Lluvia Fotónica |
+
+Elegir el Nivel 2 o el Nivel 3 no cambia la nave: arranca la partida en la oleada 4 o 7 con el arma en nivel 2 o 3, respectivamente, pero con la nave que elegiste.
 
 ## Estructura
 

@@ -334,6 +334,20 @@ html, body {
   transform: none;
 }
 
+.pick-label {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--text-dim);
+  text-align: left;
+}
+
+.pick-label b {
+  color: var(--border-neon);
+}
+
 .ship-preview {
   width: 68px;
   height: 76px;
