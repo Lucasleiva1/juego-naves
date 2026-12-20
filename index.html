@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GALACTIC INVADERS DX — Arcade Shooter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="arcade-shell">
+    <header class="top-bar">
+      <div class="hud-stat">
+        <span class="hud-label">PUNTOS</span>
+        <span id="hudScore" class="hud-value">000000</span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-label">RÉCORD</span>
+        <span id="hudHigh" class="hud-value accent">000000</span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-label">OLEADA</span>
+        <span id="hudWave" class="hud-value">01</span>
+      </div>
+      <div class="hud-stat lives-stat">
+        <span class="hud-label">VIDAS</span>
+        <div id="hudLives" class="lives-icons"></div>
+      </div>
+      <div class="hud-actions">
+        <button id="btnAutoFire" class="icon-btn active" title="Auto-disparo (F)">AUTO</button>
+        <div class="music-ctrl" title="Música de fondo (N para activar/desactivar)">
+          <button id="btnMusic" class="icon-btn active" title="Música (N)">🎵</button>
+          <input id="musicVol" class="vol-slider" type="range" min="0" max="100" value="45" aria-label="Volumen de la música" />
+        </div>
+        <button id="btnMute" class="icon-btn active" title="Silenciar todo (M)">🔊</button>
+        <button id="btnPause" class="icon-btn" title="Pausa (P / Esc)">⏸</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="gameCanvas" width="720" height="880"></canvas>
+      <div class="crt-overlay" aria-hidden="true"></div>
+
+      <!-- Loading Overlay -->
+      <div id="loadingOverlay" class="overlay active">
+        <div class="panel">
+          <h1 class="game-title">GALACTIC<br/>INVADERS</h1>
+          <p class="subtitle">CARGANDO ARSENAL...</p>
+          <div class="progress-track">
+            <div id="loadProgress" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Title / Hangar Screen -->
+      <div id="menuOverlay" class="overlay">
+        <div class="panel menu-panel">
+          <div class="badge-dx">EDICIÓN ARCADE DX</div>
+          <h1 class="game-title">GALACTIC<br/>INVADERS</h1>
+          <p class="subtitle">ELIGE TU NAVE DE COMBATE</p>
+
+          <div class="ship-select">
+            <button class="ship-card selected" data-ship="white">
+              <div class="ship-preview" id="previewWhite"></div>
+              <div class="ship-name">X-1 VALKYRIE</div>
+              <div class="ship-stats">
+                <span>⚡ VELOCIDAD ALTA</span>
+                <span>💠 LÁSER DE PLASMA</span>
+              </div>
+            </button>
+            <button class="ship-card" data-ship="green">
+              <div class="ship-preview" id="previewGreen"></div>
+              <div class="ship-name">G-2 VIPER</div>
+              <div class="ship-stats">
+                <span>🔥 CAÑÓN PESADO</span>
+                <span>🛡️ ESCUDO INICIAL</span>
+              </div>
+            </button>
+            <button class="ship-card" data-ship="nova">
+              <div class="ship-preview" id="previewNova"></div>
+              <div class="ship-name">N-3 NOVA</div>
+              <div class="ship-stats">
+                <span>✦ LANZA DE FOTONES</span>
+                <span>🛡️ ESCUDO INICIAL</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="sector-select" role="group" aria-label="Seleccionar nivel">
+            <button class="sector-btn selected" data-sector="1">
+              <span class="sector-tag">NIVEL 1</span>
+              <span class="sector-title">INVASIÓN CLÁSICA</span>
+            </button>
+            <button class="sector-btn" data-sector="2">
+              <span class="sector-tag s2">NIVEL 2 · NUEVO</span>
+              <span class="sector-title">NEBULOSA XENO</span>
+            </button>
+          </div>
+
+          <button id="btnStart" class="cta-btn">INICIAR MISIÓN</button>
+
+          <div class="controls-hint">
+            <span><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> Mover</span>
+            <span><kbd>ESPACIO</kbd> Disparar</span>
+            <span><kbd>ESPACIO</kbd> / <kbd>NUM 0</kbd> Súper al cargar</span>
+            <span><kbd>F</kbd> Auto-fuego</span>
+            <span><kbd>P</kbd> Pausa</span>
+          </div>
+
+          <div id="highScoresBox" class="highscores-box"></div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pauseOverlay" class="overlay">
+        <div class="panel">
+          <h2 class="overlay-heading">PAUSA</h2>
+          <p class="subtitle">SISTEMAS EN ESPERA</p>
+          <div class="btn-stack">
+            <button id="btnResume" class="cta-btn">CONTINUAR</button>
+            <button id="btnQuit" class="secondary-btn">MENÚ PRINCIPAL</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameOverOverlay" class="overlay overlay-gameover">
+        <div class="panel gameover-panel">
+          <div class="badge-dx danger-badge">GAME OVER</div>
+          <h2 id="gameOverTitle" class="overlay-heading danger">NAVE DESTRUIDA</h2>
+          <p class="subtitle">FIN DE LA PARTIDA</p>
+          <div class="summary-grid">
+            <div>
+              <span class="sum-label">PUNTUACIÓN</span>
+              <span id="finalScore" class="sum-val">0</span>
+            </div>
+            <div>
+              <span class="sum-label">OLEADA</span>
+              <span id="finalWave" class="sum-val">1</span>
+            </div>
+            <div>
+              <span class="sum-label">ENEMIGOS</span>
+              <span id="finalKills" class="sum-val">0</span>
+            </div>
+            <div>
+              <span class="sum-label">COMBO MÁX</span>
+              <span id="finalCombo" class="sum-val">x1</span>
+            </div>
+          </div>
+          <p id="newRecordMsg" class="new-record hidden">★ ¡NUEVO RÉCORD GALÁCTICO! ★</p>
+          <div class="btn-stack">
+            <button id="btnRetry" class="cta-btn">JUGAR DE NUEVO</button>
+            <button id="btnBackMenu" class="secondary-btn">CAMBIAR NAVE</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Touch Controls (Mobile / Tablet) -->
+    <footer class="touch-bar" aria-label="Controles táctiles">
+      <div class="touch-group">
+        <button id="touchLeft" class="touch-btn" aria-label="Izquierda">◀</button>
+        <button id="touchRight" class="touch-btn" aria-label="Derecha">▶</button>
+      </div>
+      <div class="touch-tip">Desliza sobre la pantalla para mover</div>
+      <button id="touchFire" class="touch-btn fire-btn" aria-label="Disparar">🔥 FUEGO</button>
+    </footer>
+  </div>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>

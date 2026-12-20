@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="64" viewBox="0 0 96 64" shape-rendering="crispEdges">
+  <defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#ddffe2"/><stop offset=".48" stop-color="#50f0b0"/><stop offset="1" stop-color="#08766f"/></linearGradient><filter id="g" x="-50%" y="-60%" width="200%" height="220%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <path fill="#06182a" stroke="#183f50" stroke-width="3" d="m48 5 12 8 29 5 4 12-17 8-9 15-19 7-19-7-9-15-17-8 4-12 29-5Z"/>
+  <path fill="#0e3444" d="m47 12-28 7-10 9 20 4 10 12 9-6Zm2 0 28 7 10 9-20 4-10 12-9-6Z"/>
+  <path fill="url(#a)" d="m43 15 5-7 5 7 15 6-13 5-7-3-7 3-13-5Z"/>
+  <path fill="#37e6bc" d="m17 22 18 2 10 11-16-5-12 4-8-7Zm62 0-18 2-10 11 16-5 12 4 8-7Z"/>
+  <path fill="#0b2536" d="m41 27 7-9 7 9 5 19-12 10-12-10Z"/>
+  <path fill="#8dffe0" d="m44 30 4-7 4 7-4 12Z"/>
+  <path fill="#d6ff87" d="m42 42 6-5 6 5-2 11h-8Z" filter="url(#g)"/>
+  <path fill="#ffdb6a" d="m29 29 8 4-3 6-10-2Zm38 0-8 4 3 6 10-2Z"/>
+  <path fill="#52f0d1" d="m18 35 12-2 9 9-15-2-7 5-5-6Zm60 0-12-2-9 9 15-2 7 5 5-6Z"/>
+  <path fill="#0b1b2c" d="m36 44 7 4-4 8-8-5Zm24 0-7 4 4 8 8-5Z"/>
+  <path fill="#a6ffdf" d="m40 50 8 3 8-3-3 11h-10Z"/>
+</svg>
