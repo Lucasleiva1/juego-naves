@@ -2,7 +2,7 @@ export const SPRITE_MANIFEST = {
   playerWhite: ["player_white_0", "player_white_1", "player_white_2"],
   playerGreen: ["player_green_0", "player_green_1", "player_green_2"],
   playerNova: ["player_nova_0.svg", "player_nova_1.svg", "player_nova_2.svg"],
-  boss: ["boss_0", "boss_1"],
+  boss: ["boss_0", "boss_1", "boss_2"],
   enemies: {
     blue: ["enemy_blue_0", "enemy_blue_1", "enemy_blue_2", "enemy_blue_3", "enemy_blue_4"],
     red: ["enemy_red_0", "enemy_red_1", "enemy_red_2", "enemy_red_3", "enemy_red_4"],
@@ -12,6 +12,9 @@ export const SPRITE_MANIFEST = {
     krait: ["enemy_krait_0.svg", "enemy_krait_1.svg"],
     glacier: ["enemy_glacier_0.svg", "enemy_glacier_1.svg"],
     wraith: ["enemy_wraith_0.svg", "enemy_wraith_1.svg"],
+    calavera: ["enemy_calavera_0", "enemy_calavera_1", "enemy_calavera_2"],
+    hueso: ["enemy_hueso_0", "enemy_hueso_1"],
+    segador: ["enemy_segador_0", "enemy_segador_1"],
   },
   projectiles: {
     blue: ["proj_blue_0", "proj_blue_1", "proj_blue_2"],
@@ -21,6 +24,7 @@ export const SPRITE_MANIFEST = {
     pinkSm: ["proj_pink_sm_0", "proj_pink_sm_1", "proj_pink_sm_2"],
     acid: ["proj2_acid_0", "proj2_acid_1"],
     gold: ["proj2_gold_0", "proj2_gold_1"],
+    red: ["proj_red_0", "proj_red_1"],
   },
   explosions: {
     fire: ["exp_fire_0", "exp_fire_1", "exp_fire_2", "exp_fire_3", "exp_fire_4"],

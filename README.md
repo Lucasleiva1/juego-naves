@@ -26,6 +26,16 @@ y entrá a `http://localhost:8000`.
 
 En celular o tablet hay botones táctiles y también se puede arrastrar el dedo sobre la pantalla para mover la nave.
 
+## Sectores y jefes
+
+Cada 3 oleadas aparece un jefe y el escenario cambia de sector (se repiten cada 9 oleadas):
+
+| Oleada | Sector | Jefe |
+| --- | --- | --- |
+| 3, 12, ... | 1 · Invasión Clásica | Nave Nodriza |
+| 6, 15, ... | 2 · Nebulosa Xeno | Leviatán Xeno |
+| 9, 18, ... | 3 · Osario Estelar | Cráneo Titán y sus secuaces (calaveras, huesos y segadores) |
+
 ## Estructura
 
 ```

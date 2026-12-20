@@ -126,7 +126,54 @@ const ENEMY_TYPES = {
     fireCooldown: 1.65,
     explosion: "blue",
   },
+  // --- Sector 3: Osario Estelar (secuaces del Cráneo Titán) ---
+  calavera: {
+    frames: ["enemy_calavera_0", "enemy_calavera_1", "enemy_calavera_2"],
+    diveFrame: "enemy_calavera_2",
+    hp: 2,
+    score: 220,
+    w: 46,
+    h: 37,
+    proj: "red",
+    fireCooldown: 1.05,
+    explosion: "fire",
+  },
+  hueso: {
+    frames: ["enemy_hueso_0", "enemy_hueso_1"],
+    diveFrame: "enemy_hueso_1",
+    hp: 3,
+    score: 330,
+    w: 50,
+    h: 41,
+    proj: "red",
+    fireMode: "spread",
+    fireCooldown: 1.0,
+    explosion: "fire",
+  },
+  segador: {
+    frames: ["enemy_segador_0", "enemy_segador_1"],
+    diveFrame: "enemy_segador_1",
+    hp: 4,
+    score: 520,
+    w: 54,
+    h: 44,
+    proj: "red",
+    fireMode: "aimed",
+    fireCooldown: 1.45,
+    explosion: "fire",
+  },
 };
+
+// Sectores: 1 = Invasión, 2 = Nebulosa Xeno, 3 = Osario Estelar (se repiten cada 9 oleadas)
+const SECTOR_NAMES = {
+  1: { title: "SECTOR 1 · INVASIÓN", color: "#2ce6ff" },
+  2: { title: "SECTOR 2 · NEBULOSA XENO", color: "#38f294" },
+  3: { title: "SECTOR 3 · OSARIO ESTELAR", color: "#ff7a4a" },
+};
+
+function sectorForWave(waveNum) {
+  return (Math.floor((waveNum - 1) / 3) % 3) + 1;
+}
 
 const PICKUP_DEFS = [
   { type: "power", sprite: SPRITE_MANIFEST.pickups.power, label: "+PODER DE ARMA", color: "#44b6ff", weight: 28 },
@@ -325,7 +372,7 @@ class GalacticInvadersGame {
         document.querySelectorAll(".sector-btn").forEach((b) => b.classList.remove("selected"));
         btn.classList.add("selected");
         this.selectedSector = Number(btn.dataset.sector) || 1;
-        if (this.selectedSector === 2) this.selectedShip = "nova";
+        if (this.selectedSector > 1) this.selectedShip = "nova";
         this._syncShipCards();
         sound.enemyHit();
       });
@@ -396,7 +443,7 @@ class GalacticInvadersGame {
     this.ui.shipSelect.dataset.sector = String(this.selectedSector);
     document.querySelectorAll(".ship-card").forEach((card) => {
       const selected = card.dataset.ship === this.selectedShip;
-      card.disabled = this.selectedSector === 2 && !selected;
+      card.disabled = this.selectedSector > 1 && !selected;
       card.classList.toggle("selected", selected);
       card.setAttribute("aria-pressed", String(selected));
     });
@@ -515,11 +562,13 @@ class GalacticInvadersGame {
 
   startNewRun() {
     sound.unlock();
-    this.activeShip = this.selectedSector === 2 ? "nova" : this.selectedShip;
+    this.activeShip = this.selectedSector > 1 ? "nova" : this.selectedShip;
     this._resetRunState();
-    const startWave = this.selectedSector === 2 ? 4 : 1;
+    const startWave = this.selectedSector === 3 ? 7 : this.selectedSector === 2 ? 4 : 1;
     if (this.selectedSector === 2) {
       this.player.weaponTier = 2;
+    } else if (this.selectedSector === 3) {
+      this.player.weaponTier = 3;
     }
     this._spawnWave(startWave);
     this._updateHUD();
@@ -557,35 +606,41 @@ class GalacticInvadersGame {
       this.bunkers = this._createBunkers();
     }
 
-    const sector = Math.floor((waveNum - 1) / 3) % 2 === 1 ? 2 : 1;
+    const sector = sectorForWave(waveNum);
     const isBossWave = waveNum % 3 === 0;
     sound.setBossMusic(isBossWave);
     if (isBossWave) {
       const tier = Math.floor(waveNum / 3);
-      const isLeviathan = sector === 2;
-      const maxHp = 48 + tier * 36;
+      const bossKind = sector === 1 ? 0 : sector === 2 ? 1 : 2;
+      const isLeviathan = bossKind === 1;
+      const isTitan = bossKind === 2;
+      const baseHp = 48 + tier * 36;
+      const maxHp = isTitan ? Math.round(baseHp * 1.3) : baseHp;
+      const size = isTitan ? { w: 300, h: 288 } : isLeviathan ? { w: 236, h: 184 } : { w: 220, h: 140 };
       this.boss = {
         x: W / 2,
-        y: -110,
-        targetY: 165,
-        w: isLeviathan ? 236 : 220,
-        h: isLeviathan ? 184 : 140,
+        y: isTitan ? -160 : -110,
+        targetY: isTitan ? 172 : 165,
+        w: size.w,
+        h: size.h,
         hp: maxHp,
         maxHp,
-        vx: 110 + tier * 20,
+        vx: (isTitan ? 92 : 110) + tier * (isTitan ? 16 : 20),
         fireTimer: 1.2,
         burstTimer: 3.4,
         summonTimer: 5.5,
         hitFlash: 0,
         phase: 1,
         tier,
-        kind: isLeviathan ? 1 : 0,
+        kind: bossKind,
+        volleySide: 1,
+        volleyCount: 0,
       };
       sound.bossWarning();
       this._showBanner(
         `¡ALERTA OLEADA ${waveNum}!`,
-        isLeviathan ? "LEVIATÁN XENO DETECTADO" : "NAVE NODRIZA DETECTADA",
-        isLeviathan ? "#38f294" : "#ff3e7f",
+        isTitan ? "CRÁNEO TITÁN DETECTADO" : isLeviathan ? "LEVIATÁN XENO DETECTADO" : "NAVE NODRIZA DETECTADA",
+        isTitan ? "#ff4e4e" : isLeviathan ? "#38f294" : "#ff3e7f",
         2.8
       );
       return;
@@ -631,13 +686,16 @@ class GalacticInvadersGame {
     this.formationSpeed = 42 + waveNum * 8;
     this.diveCooldown = Math.max(1.2, 3.0 - waveNum * 0.18);
     this.enemyFireCooldown = Math.max(0.45, 1.15 - waveNum * 0.08);
-    const sectorTitle = sector === 2 ? "SECTOR 2 · NEBULOSA XENO" : "SECTOR 1 · INVASIÓN";
-    const bannerColor = sector === 2 ? "#38f294" : "#2ce6ff";
-    this._showBanner(`OLEADA ${String(waveNum).padStart(2, "0")}`, sectorTitle, bannerColor, 2.2);
+    const sectorInfo = SECTOR_NAMES[sector] || SECTOR_NAMES[1];
+    this._showBanner(`OLEADA ${String(waveNum).padStart(2, "0")}`, sectorInfo.title, sectorInfo.color, 2.2);
   }
 
   _getWaveRows(waveNum) {
-    const sector = Math.floor((waveNum - 1) / 3) % 2 === 1 ? 2 : 1;
+    const sector = sectorForWave(waveNum);
+    if (sector === 3) {
+      if (waveNum === 7) return ["segador", "hueso", "hueso", "calavera", "calavera"];
+      return ["segador", "segador", "hueso", "hueso", "calavera"];
+    }
     if (sector === 2) {
       if (waveNum === 4) return ["wraith", "glacier", "glacier", "krait", "krait"];
       if (waveNum % 3 === 1) return ["glacier", "wraith", "krait", "glacier", "krait"];
@@ -909,7 +967,7 @@ class GalacticInvadersGame {
       }
 
       // Hit boss
-      if (this.boss && this._rectOverlap(b, this.boss, 0.88)) {
+      if (this.boss && this._rectOverlap(b, this.boss, this.boss.kind === 2 ? 0.84 : 0.88)) {
         this.bullets.splice(i, 1);
         this._damageBoss(b.dmg, b.x, b.y);
         continue;
@@ -955,9 +1013,9 @@ class GalacticInvadersGame {
 
       // Drop chance (higher for elites/commanders or diving enemies)
       const dropChance =
-        e.type === "wraith" || e.type === "elite"
+        e.type === "wraith" || e.type === "elite" || e.type === "segador"
           ? 0.45
-          : e.type === "glacier" || e.type === "purple"
+          : e.type === "glacier" || e.type === "purple" || e.type === "hueso"
             ? 0.3
             : e.diving
               ? 0.25
@@ -981,11 +1039,13 @@ class GalacticInvadersGame {
 
     if (boss.hp <= boss.maxHp * 0.6 && boss.phase === 1) {
       boss.phase = 2;
-      this._showBanner("¡FASE 2!", "LA NODRIZA LIBERA DRONES", "#ffd447", 1.8);
+      const sub = boss.kind === 2 ? "EL OSARIO DESPIERTA A SUS HUESOS" : "LA NODRIZA LIBERA DRONES";
+      this._showBanner("¡FASE 2!", sub, "#ffd447", 1.8);
       this._spawnBossEscorts(2);
     } else if (boss.hp <= boss.maxHp * 0.3 && boss.phase === 2) {
       boss.phase = 3;
-      this._showBanner("¡SOBRECARGA!", "NÚCLEO CRÍTICO", "#ff3e7f", 1.8);
+      const sub = boss.kind === 2 ? "CRÁNEO TITÁN EN FURIA" : "NÚCLEO CRÍTICO";
+      this._showBanner("¡SOBRECARGA!", sub, "#ff3e7f", 1.8);
       this._spawnBossEscorts(3);
     }
 
@@ -993,19 +1053,21 @@ class GalacticInvadersGame {
       const bx = boss.x;
       const by = boss.y;
       const bossKind = boss.kind;
-      const bonus = 2500 * boss.tier;
+      const bonus = (bossKind === 2 ? 3000 : 2500) * boss.tier;
       this.boss = null;
       this.kills += 5;
       this.score += bonus;
-      this.shake = 18;
+      this.shake = bossKind === 2 ? 24 : 18;
       this._addPopup(bx, by, `¡JEFE DESTRUIDO! +${bonus}`, "#ffd447");
-      for (let k = 0; k < 5; k++) {
-        const ox = (Math.random() - 0.5) * 140;
-        const oy = (Math.random() - 0.5) * 90;
+      const spreadX = bossKind === 2 ? 210 : 140;
+      const spreadY = bossKind === 2 ? 150 : 90;
+      for (let k = 0; k < (bossKind === 2 ? 8 : 5); k++) {
+        const ox = (Math.random() - 0.5) * spreadX;
+        const oy = (Math.random() - 0.5) * spreadY;
         const expType = bossKind === 1 ? "green" : k % 2 === 0 ? "fire" : "blue";
         this._spawnExplosion(bx + ox, by + oy, expType, 115);
       }
-      this._spawnExplosion(bx, by, bossKind === 1 ? "green" : "spark", 135);
+      this._spawnExplosion(bx, by, bossKind === 1 ? "green" : "spark", bossKind === 2 ? 165 : 135);
       sound.explosion(true);
       this._spawnPickup(bx - 30, by);
       this._spawnPickup(bx + 30, by, "heart");
@@ -1016,11 +1078,14 @@ class GalacticInvadersGame {
   }
 
   _spawnBossEscorts(count) {
-    const isLeviathan = this.boss && this.boss.kind === 1;
+    const bossKind = this.boss ? this.boss.kind : 0;
+    const titanTypes = ["calavera", "hueso", "segador"];
     for (let i = 0; i < count; i++) {
-      const typeKey = isLeviathan
-        ? i % 2 === 0 ? "glacier" : "krait"
-        : i % 2 === 0 ? "hornet" : "blue";
+      const typeKey = bossKind === 2
+        ? titanTypes[i % titanTypes.length]
+        : bossKind === 1
+          ? i % 2 === 0 ? "glacier" : "krait"
+          : i % 2 === 0 ? "hornet" : "blue";
       const def = ENEMY_TYPES[typeKey];
       const angle = (i - (count - 1) / 2) * 110;
       this.enemies.push({
@@ -1028,7 +1093,7 @@ class GalacticInvadersGame {
         x: W / 2 + angle,
         y: -40,
         homeX: W / 2 + angle,
-        homeY: 250,
+        homeY: bossKind === 2 ? 300 : 250,
         w: def.w,
         h: def.h,
         hp: def.hp,
@@ -1070,7 +1135,33 @@ class GalacticInvadersGame {
     if (boss.fireTimer <= 0) {
       const interval = boss.phase === 3 ? 0.55 : boss.phase === 2 ? 0.78 : 1.05;
       boss.fireTimer = interval;
-      if (boss.kind === 1) {
+      if (boss.kind === 2) {
+        // Cráneo Titán: andanada alterna de los 3 cañones de un costado + rayos de los ojos
+        boss.volleySide = -(boss.volleySide || 1);
+        const side = boss.volleySide;
+        const muzzles = [
+          [137, 24, 58],
+          [115, 30, 16],
+          [88, 33, -26],
+        ];
+        const boltSpeed = boss.phase === 3 ? 345 : 320;
+        for (const [ox, oy, spread] of muzzles) {
+          const vx = side * (spread + (boss.phase === 3 ? 8 : 0));
+          this._spawnEnemyBullet(boss.x + side * ox, boss.y + oy, vx, boltSpeed, "red");
+        }
+        boss.volleyCount = (boss.volleyCount || 0) + 1;
+        if (boss.volleyCount % 2 === 0) {
+          const eyeSpeed = boss.phase === 3 ? 330 : 285;
+          for (const ex of [-20, 20]) {
+            const sx = boss.x + ex;
+            const sy = boss.y - 9;
+            const dx = this.player.x - sx;
+            const dy = this.player.y - sy;
+            const len = Math.hypot(dx, dy) || 1;
+            this._spawnEnemyBullet(sx, sy, (dx / len) * eyeSpeed, (dy / len) * eyeSpeed, "red");
+          }
+        }
+      } else if (boss.kind === 1) {
         // Leviathan twin acid plasma cannons + aimed gold core shot
         this._spawnEnemyBullet(boss.x - 68, boss.y + 56, 0, 360, "acid");
         this._spawnEnemyBullet(boss.x + 68, boss.y + 56, 0, 360, "acid");
@@ -1093,11 +1184,11 @@ class GalacticInvadersGame {
     boss.burstTimer -= dt;
     if (boss.burstTimer <= 0) {
       boss.burstTimer = boss.phase === 3 ? 2.4 : 3.5;
-      const count = boss.phase === 3 ? 9 : 6;
-      const burstKind = boss.kind === 1 ? "gold" : "orb";
+      const count = boss.kind === 2 ? (boss.phase === 3 ? 11 : boss.phase === 2 ? 9 : 7) : boss.phase === 3 ? 9 : 6;
+      const burstKind = boss.kind === 2 ? "red" : boss.kind === 1 ? "gold" : "orb";
       for (let i = 0; i < count; i++) {
         const a = Math.PI * 0.22 + (Math.PI * 0.56 * i) / (count - 1);
-        this._spawnEnemyBullet(boss.x, boss.y + 38, Math.cos(a) * 240, Math.sin(a) * 240, burstKind);
+        this._spawnEnemyBullet(boss.x, boss.y + (boss.kind === 2 ? 52 : 38), Math.cos(a) * 240, Math.sin(a) * 240, burstKind);
       }
     }
 
@@ -1238,8 +1329,8 @@ class GalacticInvadersGame {
       y,
       vx,
       vy,
-      w: kind === "orb" ? 13 : 14,
-      h: kind === "orb" ? 18 : 24,
+      w: kind === "orb" ? 13 : kind === "red" ? 15 : 14,
+      h: kind === "orb" ? 18 : kind === "red" ? 27 : 24,
       frames: SPRITE_MANIFEST.projectiles[kind] || SPRITE_MANIFEST.projectiles.pinkSm,
       anim: 0,
     });
@@ -1487,9 +1578,13 @@ class GalacticInvadersGame {
     }
 
     // Deep Space Backdrop + Sector Nebula
-    const isSector2 = Math.floor((this.wave - 1) / 3) % 2 === 1;
+    const bgSector = sectorForWave(this.wave);
     const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-    if (isSector2) {
+    if (bgSector === 3) {
+      bgGrad.addColorStop(0, "#14050f");
+      bgGrad.addColorStop(0.55, "#200a1b");
+      bgGrad.addColorStop(1, "#2c1024");
+    } else if (bgSector === 2) {
       bgGrad.addColorStop(0, "#041214");
       bgGrad.addColorStop(0.55, "#061b24");
       bgGrad.addColorStop(1, "#0b1a2e");
@@ -1503,10 +1598,20 @@ class GalacticInvadersGame {
 
     // Nebula glow
     const neb = ctx.createRadialGradient(W * 0.25, H * 0.3, 10, W * 0.25, H * 0.3, 280);
-    neb.addColorStop(0, isSector2 ? "rgba(22, 165, 130, 0.2)" : "rgba(62, 34, 130, 0.18)");
+    neb.addColorStop(
+      0,
+      bgSector === 3 ? "rgba(214, 40, 58, 0.2)" : bgSector === 2 ? "rgba(22, 165, 130, 0.2)" : "rgba(62, 34, 130, 0.18)"
+    );
     neb.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = neb;
     ctx.fillRect(0, 0, W, H);
+    if (bgSector === 3) {
+      const neb2 = ctx.createRadialGradient(W * 0.82, H * 0.62, 10, W * 0.82, H * 0.62, 240);
+      neb2.addColorStop(0, "rgba(120, 36, 150, 0.14)");
+      neb2.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = neb2;
+      ctx.fillRect(0, 0, W, H);
+    }
 
     // Stars
     for (const s of this.stars) {
@@ -1569,7 +1674,7 @@ class GalacticInvadersGame {
       const barX = (W - barW) / 2;
       ctx.fillStyle = "rgba(0,0,0,0.65)";
       ctx.fillRect(barX - 2, 16, barW + 4, 14);
-      ctx.fillStyle = b.kind === 1 ? "#38f294" : "#ff3e7f";
+      ctx.fillStyle = b.kind === 2 ? "#ff3b3b" : b.kind === 1 ? "#38f294" : "#ff3e7f";
       ctx.fillRect(barX, 18, barW * Math.max(0, b.hp / b.maxHp), 10);
       ctx.strokeStyle = "#ffd447";
       ctx.lineWidth = 1.5;

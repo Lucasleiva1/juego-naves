@@ -66,5 +66,15 @@
   "mini_ship_1": { "file": "mini_ship_1.png", "w": 55, "h": 64 },
   "mini_ship_2": { "file": "mini_ship_2.png", "w": 56, "h": 64 },
   "wing_icon_0": { "file": "wing_icon_0.png", "w": 53, "h": 53 },
-  "wing_icon_1": { "file": "wing_icon_1.png", "w": 53, "h": 48 }
+  "wing_icon_1": { "file": "wing_icon_1.png", "w": 53, "h": 48 },
+  "boss_2": { "file": "boss_2.png", "w": 600, "h": 575 },
+  "enemy_calavera_0": { "file": "enemy_calavera_0.png", "w": 120, "h": 96 },
+  "enemy_calavera_1": { "file": "enemy_calavera_1.png", "w": 120, "h": 96 },
+  "enemy_calavera_2": { "file": "enemy_calavera_2.png", "w": 120, "h": 96 },
+  "enemy_hueso_0": { "file": "enemy_hueso_0.png", "w": 132, "h": 108 },
+  "enemy_hueso_1": { "file": "enemy_hueso_1.png", "w": 132, "h": 108 },
+  "enemy_segador_0": { "file": "enemy_segador_0.png", "w": 132, "h": 108 },
+  "enemy_segador_1": { "file": "enemy_segador_1.png", "w": 132, "h": 108 },
+  "proj_red_0": { "file": "proj_red_0.png", "w": 30, "h": 54 },
+  "proj_red_1": { "file": "proj_red_1.png", "w": 30, "h": 54 }
 }
