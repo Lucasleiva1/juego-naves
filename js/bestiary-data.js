@@ -1,5 +1,5 @@
 /*
-  BESTIARIO — Datos de jefes, enemigos, munición y propuestas
+  BESTIARIO — Datos de jefes, secuaces, munición y propuestas
   ============================================================
   CÓMO AGREGAR UNA PROPUESTA NUEVA (jefe o enemigo) para revisar antes de que entre al juego:
 
@@ -14,7 +14,7 @@
 window.BESTIARY_DATA = {
   version: 1,
 
-  // ===================== JEFES Y ENEMIGOS =====================
+  // ===================== JEFES Y SECUACES =====================
   entries: [
     // ---------------------------- JEFES ----------------------------
     {
@@ -149,7 +149,7 @@ window.BESTIARY_DATA = {
       },
     },
 
-    // ---------------------------- ENEMIGOS · SECTOR 1 ----------------------------
+    // ---------------------------- SECUACES · SECTOR 1 (NAVE NODRIZA) ----------------------------
     {
       id: "blue",
       kind: "enemigo",
@@ -286,7 +286,7 @@ window.BESTIARY_DATA = {
       shots: ["fire"],
     },
 
-    // ---------------------------- ENEMIGOS · SECTOR 2 ----------------------------
+    // ---------------------------- SECUACES · SECTOR 2 (LEVIATÁN XENO) ----------------------------
     {
       id: "krait",
       kind: "enemigo",
@@ -372,7 +372,7 @@ window.BESTIARY_DATA = {
       fireMode: "aimed",
     },
 
-    // ---------------------------- ENEMIGOS · SECTOR 3 ----------------------------
+    // ---------------------------- SECUACES · SECTOR 3 (CRÁNEO TITÁN) ----------------------------
     {
       id: "calavera",
       kind: "enemigo",
@@ -464,7 +464,7 @@ window.BESTIARY_DATA = {
     //   id: "enemy_nuevo",
     //   kind: "enemigo",              // "jefe" o "enemigo"
     //   status: "candidate",
-    //   name: "NOMBRE DEL ENEMIGO",
+    //   name: "NOMBRE DEL SECUAZ",
     //   sector: 3,
     //   sectorName: "Osario Estelar",
     //   waves: "Oleadas 7–9…",

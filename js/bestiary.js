@@ -53,7 +53,29 @@
   }
 
   function kindLabel(entry) {
-    return entry.kind === "jefe" ? "JEFE" : "ENEMIGO";
+    return entry.kind === "jefe" ? "JEFE" : "SECUAZ";
+  }
+
+  // Agrupa las entradas por sector: cada grupo lleva su jefe y sus secuaces
+  function groupBySector(list) {
+    const map = new Map();
+    for (const e of list) {
+      const s = Number(e.sector) || 0;
+      if (!map.has(s)) map.set(s, []);
+      map.get(s).push(e);
+    }
+    return [...map.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([sector, items]) => ({
+        sector,
+        items,
+        jefes: items.filter((e) => e.kind === "jefe"),
+        secuaces: items.filter((e) => e.kind !== "jefe"),
+      }));
+  }
+
+  function bossOfSector(sector) {
+    return entries.find((e) => e.status === "game" && e.kind === "jefe" && Number(e.sector) === Number(sector)) || null;
   }
 
   function spriteUrl(file) {
@@ -134,7 +156,7 @@
     const tabs = [
       { id: "todos", label: "TODOS", count: gameEntries.length },
       { id: "jefes", label: "JEFES", count: gameEntries.filter((e) => e.kind === "jefe").length },
-      { id: "enemigos", label: "ENEMIGOS", count: gameEntries.filter((e) => e.kind === "enemigo").length },
+      { id: "secuaces", label: "SECUACES", count: gameEntries.filter((e) => e.kind === "enemigo").length },
       { id: "propuestas", label: "PROPUESTAS", count: cands.length, cls: "proposals", pending },
       { id: "municion", label: "MUNICIÓN", count: ammo.length },
     ];
@@ -159,6 +181,43 @@
       </div>
       <div class="grid">${list.map(cardHTML).join("")}</div>
     </section>`;
+  }
+
+  function roleBlockHTML(role, label, items) {
+    return `<div class="role-block role-${role}">
+      <div class="role-title"><span class="mark"></span><span>${label}</span><span class="role-count">${items.length}</span></div>
+      <div class="grid">${items.map(cardHTML).join("")}</div>
+    </div>`;
+  }
+
+  // Bloque de un sector: su jefe y sus secuaces, separados en dos filas
+  function sectorGroupHTML(group, opts) {
+    opts = opts || {};
+    const { sector, jefes, secuaces } = group;
+    const all = [...jefes, ...secuaces];
+    const boss = bossOfSector(sector);
+    const title = (jefes[0] && jefes[0].name) || (boss && boss.name) || (all[0] && all[0].sectorName) || `SECTOR ${sector}`;
+    const sectorName = (all[0] && all[0].sectorName ? all[0].sectorName.toUpperCase() : "");
+    const meta = [sectorName];
+    if (opts.proposals) {
+      meta.push(`${all.length} ${all.length === 1 ? "PROPUESTA" : "PROPUESTAS"}`);
+    } else {
+      if (jefes.length) meta.push(`${jefes.length} ${jefes.length === 1 ? "JEFE" : "JEFES"}`);
+      if (secuaces.length) meta.push(`${secuaces.length} ${secuaces.length === 1 ? "SECUAZ" : "SECUACES"}`);
+    }
+
+    let body = "";
+    if (jefes.length) body += roleBlockHTML("jefe", jefes.length === 1 ? "JEFE" : "JEFES", jefes);
+    if (secuaces.length) body += roleBlockHTML("secuaces", secuaces.length === 1 ? "SECUAZ" : "SECUACES", secuaces);
+
+    return `<div class="sector-group sg-${Number(sector) || 1}">
+      <div class="sector-head">
+        <span class="sector-tag">SECTOR ${sector}</span>
+        <h2 class="sector-name">${title}</h2>
+        <span class="sector-meta">${meta.filter(Boolean).join(" · ")}</span>
+      </div>
+      ${body}
+    </div>`;
   }
 
   function cardHTML(e) {
@@ -216,7 +275,7 @@
       wrap.innerHTML = `<section class="section">
         <div class="section-head">
           <h2 class="section-title"><span class="mark"></span>MUNICIÓN</h2>
-          <span class="section-sub">PROYECTILES QUE USAN LOS JEFES Y ENEMIGOS</span>
+          <span class="section-sub">PROYECTILES QUE USAN LOS JEFES Y SECUACES</span>
         </div>
         <div class="grid grid-ammo">${ammo.map(ammoCardHTML).join("")}</div>
       </section>`;
@@ -228,29 +287,50 @@
       if (!cands.length) {
         wrap.innerHTML = `<div class="empty-state">
           <h2>NO HAY PROPUESTAS NUEVAS POR AHORA</h2>
-          <p>Acá van a aparecer los jefes y enemigos nuevos <b>antes</b> de entrar al juego: los vas a poder ver en grande, probar en vuelo y decidir si los aprobás o los rechazás.</p>
-          <p class="empty-small">Cuando apruebes una propuesta, se integra al juego y se suma a la lista de JEFES o ENEMIGOS.</p>
+          <p>Acá van a aparecer los jefes y secuaces nuevos <b>antes</b> de entrar al juego: los vas a poder ver en grande, probar en vuelo y decidir si los aprobás o los rechazás.</p>
+          <p class="empty-small">Cada propuesta aparece en el bloque de su sector: el jefe arriba y sus secuaces abajo. Cuando aprobás una, se integra al juego y se suma a la lista de JEFES o SECUACES.</p>
         </div>`;
         return;
       }
       const rank = { pending: 0, approved: 1, rejected: 2 };
       const ordered = [...cands].sort((a, b) => rank[verdictOf(a)] - rank[verdictOf(b)]);
-      wrap.innerHTML = sectionHTML("s-propuestas", "PROPUESTAS NUEVAS", "PARA REVISAR ANTES DE ENTRAR AL JUEGO", ordered);
+      const groups = groupBySector(ordered);
+      wrap.innerHTML = `<section class="section s-propuestas">
+        <div class="section-head">
+          <h2 class="section-title"><span class="mark"></span>PROPUESTAS NUEVAS</h2>
+          <span class="section-sub">PARA REVISAR ANTES DE ENTRAR AL JUEGO</span>
+        </div>
+        ${groups.map((g) => sectorGroupHTML(g, { proposals: true })).join("")}
+      </section>`;
       return;
     }
 
-    let html = "";
-    if (tab === "todos" || tab === "jefes") {
+    if (tab === "jefes") {
+      callout.hidden = true;
       const jefes = gameEntries.filter((e) => e.kind === "jefe");
-      html += sectionHTML("s-jefes", "JEFES", `${jefes.length} · UNO POR SECTOR`, jefes);
+      wrap.innerHTML = sectionHTML("s-jefes", "JEFES", `${jefes.length} · UNO POR SECTOR`, jefes);
+      return;
     }
-    if (tab === "todos" || tab === "enemigos") {
-      const enemigos = gameEntries.filter((e) => e.kind === "enemigo");
-      html += sectionHTML("s-enemigos", "ENEMIGOS", `${enemigos.length} · SECUACES Y ESCUADRÓN`, enemigos);
-    }
-    wrap.innerHTML = html;
 
-    if (tab === "todos" && pending > 0) {
+    if (tab === "secuaces") {
+      callout.hidden = true;
+      const secuaces = gameEntries.filter((e) => e.kind !== "jefe");
+      const groups = groupBySector(secuaces);
+      wrap.innerHTML = `<section class="section s-enemigos">
+        <div class="section-head">
+          <h2 class="section-title"><span class="mark"></span>SECUACES</h2>
+          <span class="section-sub">${secuaces.length} · AGRUPADOS POR JEFE Y SECTOR</span>
+        </div>
+        ${groups.map((g) => sectorGroupHTML(g)).join("")}
+      </section>`;
+      return;
+    }
+
+    // TODOS: cada jefe con sus secuaces, separados por sector
+    const groups = groupBySector(gameEntries);
+    wrap.innerHTML = groups.map((g) => sectorGroupHTML(g)).join("");
+
+    if (pending > 0) {
       callout.hidden = false;
       callout.innerHTML = `<span><b>${pending}</b> ${pending === 1 ? "propuesta nueva espera" : "propuestas nuevas esperan"} tu revisión: aprobala o rechazala.</span><button type="button" class="callout-btn" id="goProposals">VER PROPUESTAS →</button>`;
     } else {
@@ -312,7 +392,7 @@
       v === "approved" ? "PROPUESTA APROBADA" : v === "rejected" ? "PROPUESTA RECHAZADA" : "REVISIÓN DE LA PROPUESTA";
     const text =
       v === "approved"
-        ? `¡Aprobada! Queda lista para integrarse al juego: cuando se sume, pasa a la lista de ${e.kind === "jefe" ? "JEFES" : "ENEMIGOS"}.`
+        ? `¡Aprobada! Queda lista para integrarse al juego: cuando se sume, pasa a la lista de ${e.kind === "jefe" ? "JEFES" : "SECUACES"}.`
         : v === "rejected"
           ? "Rechazada: no entra al juego. Podés cambiar la decisión cuando quieras."
           : "Miralá en grande, probala en vuelo y decidí: ¿entra al juego o no?";
